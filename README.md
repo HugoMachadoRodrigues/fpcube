@@ -105,7 +105,7 @@ class.](assets/readme/field_series.png)
 `read.composites()` sets the optical values of gap-filled periods (`n_optical_obs == 0`) to NaN unless you pass
 `observed_only=False`. `read.benchmark(d, "task1_samples")` keeps the positions of each sample in `cube.zarr`
 (`f`, `t`, `h`) and adds the field identifier, the issue date, the horizon and the target period. The lineage,
-validation and benchmark readers are in the development version (after 1.3.1).
+validation and benchmark readers need version 1.3.2 or later.
 
 ### With xarray
 
