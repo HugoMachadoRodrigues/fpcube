@@ -1,5 +1,6 @@
-"""Figures for the manuscript, numbered as in the text. Each figure is skipped (with a message) if its inputs do not
-exist yet.
+"""Figures for the manuscript. Each figure is skipped (with a message) if its inputs do not exist yet. The diagrams
+(Figs. 1, 3, 6 and 9) are drawn by scripts/diagrams.py; the functions here map to the figures of the text as
+fig1 -> Fig. 2, fig2 -> Fig. 4, fig3 -> Fig. 5, fig4 -> Fig. 7, fig5 -> Fig. 8, fig6 -> Fig. 10.
 
 python scripts/figures.py [fig1 ... fig6] [--release v1.0]
 
@@ -294,7 +295,7 @@ def fig3(rel):
             ax.plot([], [], "o", ms=2.5, color=BLUE, mew=0, label="observed 5-day composite")
             ax.plot([], [], color=BLUE_L, lw=1.2, label="gap-filled (gaps ≤ 30 days)")
             ax.legend(loc="lower left", ncol=2, fontsize=5.8, handlelength=1.4, borderaxespad=0.2,
-                      bbox_to_anchor=(0, 0.0))
+                      bbox_to_anchor=(0, 0.0), frameon=True, facecolor="white", edgecolor="none", framealpha=0.92)
             ylo, yhi = ax.get_ylim()
             ax.set_ylim(ylo - 0.12 * (yhi - ylo), yhi)
         ax = axs[1]
@@ -537,10 +538,10 @@ def fig5(rel):
             ax.fill_between(x, lo, hi, color=col, alpha=0.12, lw=0)
         ok = np.isfinite(m)
         ax.plot(x[ok], m[ok], color=col, lw=1.1, marker="o", ms=1.6, label=lab)
-    ax.legend(loc="lower left", fontsize=5.8, handlelength=1.4, borderaxespad=0.2, title="height above drainage",
-              title_fontsize=5.6)
+    ax.legend(loc="upper right", fontsize=5.8, handlelength=1.4, borderaxespad=0.2, title="HAND",
+              title_fontsize=5.8, alignment="left")
     ax.axvline(0, color=MUTED, lw=0.6, ls=(0, (2, 2)))
-    ax.text(1.5, ax.get_ylim()[1], "landfall", fontsize=5.5, color=INK2, va="top", ha="left")
+    ax.text(1.5, ax.get_ylim()[0], " landfall", fontsize=5.5, color=INK2, va="bottom", ha="left")
     ax.set_xlabel("Days from landfall")
     ax.set_ylabel("MNDWI (observed composites)")
     head(ax, "c", "5-day composites hide it", "fields with ≥ 200 mm; median; band: IQR, HAND ≤ 1 m")
@@ -559,7 +560,7 @@ def fig5(rel):
     ax.set_anchor("N")
     cax = ax.inset_axes([0.05, -0.06, 0.9, 0.035])
     cb = fig.colorbar(mpl.cm.ScalarMappable(tn, cmc.vik), cax=cax, orientation="horizontal", extend="both")
-    cb.set_ticks([-4, -2, 0, 2, 4, 8, 12])
+    cb.set_ticks([-4, -2, 0, 2, 6, 12])
     cb.outline.set_linewidth(0.3)
     cb.ax.tick_params(labelsize=5.5, length=1.5, pad=1)
     cb.set_label(f"Mean daily minimum, {times[k]:%d}–{times[k] + pd.Timedelta(days=4):%d %b %Y} (°C)", fontsize=5.8,
@@ -760,7 +761,8 @@ def fig6(rel):
                 sig = gg.lo > 0
                 ax.annotate(f"fields add {gg.iloc[0]:+.2f}\n[{gg.lo:+.2f}, {gg.hi:+.2f}]", (0.31, -1.5),
                             fontsize=5.6, va="center", ha="left", color=BLUE_D if sig else MUTED,
-                            fontweight="bold" if sig else "normal")
+                            fontweight="bold" if sig else "normal",
+                            bbox=dict(fc="white", ec="none", pad=0.8, alpha=0.9))
             ax.set_xlim(0.3, 1.0)
             ax.set_ylim(-3.55, 0.55)
             ax.set_yticks(-np.arange(len(models)))
@@ -895,7 +897,7 @@ def fig2(rel):
 
     # sources, left, and the processing between them and the cube
     src = [("Landsat + Sentinel-2 (HLS)", "30 m, every 2–3 days", "optical"),
-           ("Sentinel-1 backscatter", "10 m, every 6–12 days", "radar"),
+           ("Sentinel-1 backscatter", "20 m, every 6–12 days", "radar"),
            ("PRISM weather", "4 km, daily", "weather"),
            ("gNATSGO, 3DEP, C-CAP", "soil, terrain, wetland", "qa"),
            ("USDM, NASS, HURDAT2", "drought, condition, storms", "qa")]

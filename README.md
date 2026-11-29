@@ -18,6 +18,9 @@ lands. It covers 62,847 persistent pasture fields (0.98 Mha) with a 5-day time s
 Per-acquisition long tables keep the quality information of every value, so every composite can be traced to the
 observations it came from.
 
+![The Florida Pasture Cube: one value per field, 5-day period and variable. A row of the cube is one field's time
+series and a column is a statewide map.](assets/readme/cube.png)
+
 The 5-day composites are distributed twice: as a Zarr store (`cube.zarr`, field × time) and as one Parquet file
 per year (`composites/composites_YYYY.parquet`, one row per field and period, one column per variable). In R, use
 the companion package [fpcubeR](https://github.com/HugoMachadoRodrigues/fpcubeR). It downloads the data, reads
@@ -28,6 +31,15 @@ fields, composites, observations and labels, and adds drought classes, anomalies
 | Data (v1.3) | Zenodo, [10.5281/zenodo.24542431](https://doi.org/10.5281/zenodo.24542431) (CC BY 4.0); all versions: [10.5281/zenodo.24542430](https://doi.org/10.5281/zenodo.24542430) |
 | Code | this repository (MIT); archived on Zenodo with each release: [10.5281/zenodo.24542303](https://doi.org/10.5281/zenodo.24542303) (resolves to the latest version) |
 | Datasheet | `DATASHEET.md` in the data record |
+
+## How it is built
+
+Each source is reduced to one record per field and acquisition, screened, and composited on a common 5-day calendar
+that starts on 1 January 2016. Static layers become field attributes, and labels keep their own unit and date. The
+release files then feed the technical validation and the benchmark.
+
+![Processing chain: one lane per source, from the public archives to the release files, the validation, the
+benchmark and Zenodo.](assets/readme/workflow.png)
 
 ## Fields
 
@@ -41,10 +53,28 @@ Fields are connected parts of persistent pasture inside one tax parcel, at least
 
 For a conservative set of grazing fields use tier A.
 
+![Fields of the Florida Pasture Cube by tier, the distribution of field size, and the fields around the Range Cattle
+Research and Education Center at Ona.](assets/readme/fields_map.png)
+
+<details>
+<summary>How the fields are delineated, step by step, and where the area goes</summary>
+
+![Field delineation in a 5 km window (years of pasture in the CDL, persistent pasture, tax parcels, fields by tier)
+and the area accounting from 1 615 kha of persistent pasture to 979 kha of fields.](assets/readme/delineation.png)
+
+</details>
+
 Only the land-use code and the agricultural-exemption flag of the public parcel roll are kept. Owner names and
 addresses are never downloaded, and parcel identifiers are not distributed.
 
 ## Reading the data
+
+The release is a set of linked tables. `field_id` (and its integer form `fid`) identifies a field in every file,
+`county_fips` joins the county drought maps, and the benchmark samples point to rows of `fields.parquet` and periods of
+`cube.zarr`. The last line of each box names the R and Python functions that read the file.
+
+![The release as linked tables: each file with its key columns and main columns, the keys that join them and the
+functions that read them.](assets/readme/data_model.png)
 
 ### With `fpcube.read`
 
@@ -68,6 +98,9 @@ w = read.validation(d, "worldcover_by_field", fields=f)          # ESA WorldCove
 read.benchmark(d)                                                # lists the benchmark samples and results
 s = read.benchmark(d, "task1_samples", fields=f)                 # NDVI forecast samples, dates and split
 ```
+
+![Two example fields, 2021 to 2026: NDVI, Sentinel-1 backscatter, 5-day rainfall and the county drought
+class.](assets/readme/field_series.png)
 
 `read.composites()` sets the optical values of gap-filled periods (`n_optical_obs == 0`) to NaN unless you pass
 `observed_only=False`. `read.benchmark(d, "task1_samples")` keeps the positions of each sample in `cube.zarr`
@@ -170,6 +203,21 @@ Run it with `python -m fpcube.benchmark.run task1 task2 task3`. Task 1 takes abo
 
 All models of a task are scored on the same samples. Intervals come from a two-way cluster bootstrap over counties
 and dates in Tasks 1 and 3, and from resampling events in Task 2.
+
+![Design of the three benchmark tasks on real examples, and the splits they share.](assets/readme/benchmark_design.png)
+
+<details>
+<summary>Baseline results</summary>
+
+![Benchmark results: NDVI forecast error and skill by lead time, event detection per event type, and county drought
+class changes.](assets/readme/benchmark_results.png)
+
+</details>
+
+## Figures
+
+`scripts/figures.py` draws the data figures of the paper and `scripts/diagrams.py` the diagrams, both from a release
+folder. `python scripts/diagrams.py readme` writes the copies used in this README to `assets/readme/`.
 
 ## Reproducibility
 
