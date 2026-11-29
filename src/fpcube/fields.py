@@ -129,7 +129,7 @@ def add_part_attributes(paths):
         cols = list(g.columns)
         i = cols.index("lat") + 1
         cols = cols[:i] + ["n_parts", "largest_part_frac"] + [c for c in cols[i:] if c not in ("n_parts", "largest_part_frac")]
-        tmp = Path(tempfile.mkdtemp(dir="/private/tmp")) / p.name
+        tmp = Path(tempfile.mkdtemp(dir=config.TMP)) / p.name
         g[cols].to_parquet(tmp)
         shutil.move(str(tmp), str(p))
         print(p, int((g.n_parts > 1).sum()), "multipart fields", flush=True)
@@ -341,7 +341,7 @@ def select(version="v1.2"):
     base = config.SELECTION[version]
     bdir, out = config.vdir("fields", base), config.vdir("fields", version)
     out.mkdir(parents=True, exist_ok=True)
-    tmp = Path("/private/tmp/fpcube_select")
+    tmp = config.TMP / "fpcube_select"
     tmp.mkdir(exist_ok=True)
     f = gpd.read_parquet(bdir / "fields.parquet")
     chg = f.flag_landuse_change.to_numpy()
@@ -442,7 +442,7 @@ def recover(version="v1.3"):
     base = config.RECOVERY[version]
     bdir, out = config.vdir("fields", base), config.vdir("fields", version)
     out.mkdir(parents=True, exist_ok=True)
-    tmp = Path("/private/tmp/fpcube_recover")
+    tmp = config.TMP / "fpcube_recover"
     tmp.mkdir(exist_ok=True)
     years = config.PASTURE_YEARS
     epsg, transform, width, height = _check_grids(years)

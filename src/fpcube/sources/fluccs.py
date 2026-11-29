@@ -31,8 +31,8 @@ SERVICE = ("https://services.arcgis.com/rD2ylXRs80UroD90/ArcGIS/rest/services/St
            "FeatureServer/24")
 OUT = config.RAW / "fluccs"
 PAGE = 2000
-TMP = Path("/private/tmp/fpcube_fluccs")
-TMP.mkdir(exist_ok=True)
+TMP = config.TMP / "fpcube_fluccs"
+TMP.mkdir(parents=True, exist_ok=True)
 SOURCES = {"NWFWMD": 1, "SRWMD": 2, "SJRWMD": 3, "SWFWMD": 4, "SFWMD": 5}
 VINTAGE = {"NWFWMD": "2022", "SRWMD": "2019-2020", "SJRWMD": "2020-2022", "SWFWMD": "2023", "SFWMD": "2021-2023"}
 

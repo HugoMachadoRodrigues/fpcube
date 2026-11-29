@@ -2,6 +2,7 @@
 
 [![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24542303.svg)](https://doi.org/10.5281/zenodo.24542303)
 [![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24542431.svg)](https://doi.org/10.5281/zenodo.24542431)
+[![Tests](https://github.com/HugoMachadoRodrigues/fpcube/actions/workflows/tests.yml/badge.svg)](https://github.com/HugoMachadoRodrigues/fpcube/actions/workflows/tests.yml)
 
 `fpcube` builds, validates and documents the **Florida Pasture Cube**, a field-level data set of Florida grazing
 lands. It covers 62,847 persistent pasture fields (0.98 Mha) with a 5-day time series from January 2016 to October
@@ -151,9 +152,9 @@ fpcube cube && fpcube benchmark && fpcube release
 `scripts/pipeline.sh` runs the extraction steps unattended. It restarts any step that fails or stalls, then runs the
 downstream steps in order.
 
-Data are written to `$FPCUBE_DATA` (default `data/`). HLS before 2020 is read from NASA LP DAAC and needs an
-Earthdata login in `~/.netrc`. All other sources are public: Microsoft Planetary Computer, PRISM, CropScape, the
-Florida parcel roll, USDM, NASS and NHC.
+Data are written to `$FPCUBE_DATA` (default `data/`) and temporary files to `$FPCUBE_TMP` (default: the system
+temporary folder). HLS before 2020 is read from NASA LP DAAC and needs an Earthdata login in `~/.netrc`. All other
+sources are public: Microsoft Planetary Computer, PRISM, CropScape, the Florida parcel roll, USDM, NASS and NHC.
 
 ### Field versions
 

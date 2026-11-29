@@ -22,7 +22,7 @@ from rasterio.windows import Window
 from fpcube import config
 
 OUT = config.RAW / "worldcover"
-TMP = Path("/private/tmp/fpcube_worldcover")
+TMP = config.TMP / "fpcube_worldcover"
 OPEN = (30, 40)          # grassland, cropland
 TREE = (10,)
 CHUNK = 4000             # source rows per read

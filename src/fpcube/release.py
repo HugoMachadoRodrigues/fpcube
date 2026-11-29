@@ -364,7 +364,7 @@ def deposit(rel, out=None):
     uploaded files. Built in a temporary folder and moved into place (new files written straight into a OneDrive
     folder can fail)."""
     out = out or config.DATA / "deposit" / rel.name
-    tmp = Path(tempfile.mkdtemp(prefix="fpcube_deposit_", dir="/private/tmp"))
+    tmp = Path(tempfile.mkdtemp(prefix="fpcube_deposit_", dir=config.TMP))
     tmp.chmod(0o755)                                        # mkdtemp makes it owner-only
     for p in sorted(rel.iterdir()):
         if p.is_file():

@@ -20,7 +20,7 @@ import pyarrow.parquet as pq
 from fpcube import config, provenance
 
 ROW_GROUP = 250_000
-TMP = Path("/private/tmp")
+TMP = config.TMP
 OPTICAL = ("blue", "green", "red", "nir", "swir1", "swir2", "ndvi", "evi", "ndmi", "mndwi", "nbr", "ndvi_sd",
            "water_frac")
 RADAR = ("vv_db", "vh_db", "vh_vv_db")

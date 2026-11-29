@@ -1,6 +1,7 @@
 """Fixed definitions for the Florida Pasture Cube. Every stage reads its constants from here."""
 from pathlib import Path
 import os
+import tempfile
 
 # Data store: data/ at the project root (not in git). Override with FPCUBE_DATA.
 ROOT = Path(__file__).resolve().parents[2]
@@ -8,6 +9,9 @@ DATA = Path(os.environ.get("FPCUBE_DATA", ROOT / "data"))
 RAW = DATA / "raw"
 INTERIM = DATA / "interim"
 RELEASE = DATA / "release"
+# Scratch folder for files that are written first and then moved into place (writing straight into a folder
+# synced by a cloud client can fail). Override with FPCUBE_TMP.
+TMP = Path(os.environ.get("FPCUBE_TMP", tempfile.gettempdir()))
 
 # Field-set version. v1.0 lives in INTERIM/fields, INTERIM/optical, ...; a later version (FPCUBE_FIELDS=v1.1) keeps
 # its own fields and the observations of its new or reshaped fields in INTERIM/<name>_<version> and reuses the v1.0
