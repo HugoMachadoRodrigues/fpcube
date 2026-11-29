@@ -616,10 +616,11 @@ def benchmark_design(rel):
         bg.text(XL - 1.0, yb + hr / 2, "NDVI", fontsize=5.2, color=col, ha="right", va="center")
     bg.plot([X2(0)] * 2, [62.5, 92.0], color=INK, lw=0.8, zorder=5)
     bg.text(X2(0) + 0.6, 62.6, "event date", fontsize=5.2, color=INK, va="bottom", ha="left")
-    ev = pd.read_csv(rel / "benchmark" / "task2_events.csv")
-    kinds = ev.kind.value_counts()
+    res2 = pd.read_csv(rel / "benchmark" / "task2_results.csv")          # events that were scored
+    res2 = res2[(res2.experiment == "leave_one_event_out") & ~res2.event_id.str.startswith("pooled_")]
+    kinds = res2.drop_duplicates("event_id").kind.value_counts()
     _card(bg, xc, 92.0, wc, [
-        ("inputs", "observed composites 30 days before\nand after the event date"),
+        ("inputs", "observed NDVI, NDMI, MNDWI, EVI, VV, VH\n30 days before and after the event date"),
         ("label", "exposed or not, from rain, distance to\nthe track, frost or drought maps,\n"
                   "none of which is an input"),
         ("events", f"{kinds.get('hurricane', 0)} hurricanes, {kinds.get('extreme_rain', 0)} extreme rains,\n"

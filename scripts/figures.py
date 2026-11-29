@@ -522,7 +522,7 @@ def fig5(rel):
     ax.plot([], [], "o", ms=4, mfc="white", mec=INK2, label="between passes before the storm")
     ax.plot([], [], "o", ms=4, color=INK2, label="across landfall (95 % interval below)")
     ax.legend(loc="upper left", bbox_to_anchor=(0, -0.24), fontsize=5.6, handletextpad=0.2, borderaxespad=0)
-    head(ax, "b", "Water shows only in low, soaked fields", "single Sentinel-1 passes, relative orbit 48")
+    head(ax, "b", "Strong VV drops became more frequent in low, soaked fields", "single Sentinel-1 passes, relative orbit 48")
 
     # c: composites hide it
     ax = fig.add_subplot(gs[0, 2])
@@ -688,7 +688,7 @@ def fig6(rel):
     ax.set_xticks(leads); ax.set_xlim(10, 65)
     ax.set_ylim(-12, 95)
     ax.set_xlabel("Lead time (days)"); ax.set_ylabel("MSE skill vs climatology (%)")
-    head(ax, "b", "Half of the climatology error removed at 30 days",
+    head(ax, "b", "Learned models beat climatology at every lead time",
          "Task 1; 95 % interval; dashed: counties withheld from training")
 
     # c: Task 2
@@ -728,7 +728,7 @@ def fig6(rel):
             ax.set_title(sub, fontsize=6.2, color=INK2, loc="left", pad=3)
             ax.text(0.48, -3.5, "chance", fontsize=5.5, color=MUTED, ha="right", va="bottom")
             if pi == 0:
-                head(ax, "c", "Events are recognised only when their type was seen", None, pad=12)
+                head(ax, "c", "Detection and transfer depend on the event type", None, pad=12)
             if pi == 1:
                 hs = [mpl.lines.Line2D([], [], color=col, marker="o", ms=3.4, lw=1.4, alpha=0.8, label=lab)
                       for _, col, lab in models]
@@ -772,7 +772,7 @@ def fig6(rel):
             ax.set_xlabel("AUROC")
             ax.set_title(sub, fontsize=6.2, color=INK2, loc="left", pad=3)
             if pi == 0:
-                head(ax, "d", "Field evidence anticipates drought worsening", None, pad=12)
+                head(ax, "d", "Field evidence adds modestly to forecasts of worsening", None, pad=12)
                 ax.text(0, -0.3, "Task 3, county drought class; line: 95 % interval", transform=ax.transAxes,
                         fontsize=5.6, color=MUTED, va="top")
     save(fig, "fig6_benchmark")
