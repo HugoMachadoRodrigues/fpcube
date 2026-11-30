@@ -2,8 +2,10 @@
 
 In the leave-one-event-out experiment of the paper the training data can include events of any kind whose +-30-day
 windows overlap the held-out event. Here every event whose date is within 60 days of the held-out event is also
-removed from training and validation, so no training sample shares days with the test samples. LightGBM settings,
-samples and features are those of fpcube.benchmark.run.task2.
+removed from training and validation, so no training sample shares days with the test samples. The same buffer is
+applied to the leave-one-kind-out experiment: when a kind is held out, events of the other kinds within 60 days of
+any held-out event are removed from training and from the validation used for early stopping. LightGBM settings,
+samples and features are those of fpcube.benchmark.run.task2 (the transformer is not refitted).
 
 python scripts/revision/task2_buffered.py [--release v1.3]
 """
@@ -23,6 +25,7 @@ from fpcube.benchmark.run import VARS, _task2_scores
 ap = argparse.ArgumentParser()
 ap.add_argument("--release", default="v1.3")
 ap.add_argument("--buffer-days", type=int, default=60)
+ap.add_argument("--experiment", choices=["event", "kind", "both"], default="both")
 a = ap.parse_args()
 rel = config.RELEASE / a.release
 out = rel / "revision"
@@ -53,6 +56,38 @@ def fold(ev):
     return ev, g.predict(Xa[te], num_threads=2), len(near)
 
 
+def kind_fold(kind):
+    te = (s.kind == kind).to_numpy()
+    held = [date_of[e] for e in s.event_id[te].unique()]
+    near = [e for e, dt in date_of.items() if s.kind[eid == e].iloc[0] != kind
+            and min(abs((dt - h).days) for h in held) <= a.buffer_days]
+    drop = np.isin(eid, near)
+    tr, va = M.grouped_validation(np.where(drop, "__dropped__", eid), te | drop)
+    tr &= ~drop
+    va &= ~drop
+    g = M.lgbm_fit(Xa[tr], ya[tr], Xa[va], ya[va], objective="binary", num_threads=8)
+    return kind, g.predict(Xa[te], num_threads=8), len(near), int(tr.sum())
+
+
+if a.experiment in ("kind", "both"):
+    gk = np.full(len(s), np.nan)
+    info = []
+    for kind in s.kind.unique():
+        k, p, n, ntr = kind_fold(kind)
+        gk[(s.kind == k).to_numpy()] = p
+        info.append({"kind": k, "n_events_removed": n, "n_train_samples": ntr})
+        print(f"leave-{k}-out: {n} events removed", flush=True)
+    rk = pd.DataFrame(_task2_scores(s, {"lightgbm_buffered": gk}, f"leave_one_kind_out_buffer{a.buffer_days}d"))
+    rk.to_csv(out / "task2_kind_buffered.csv", index=False)
+    pd.DataFrame(info).to_csv(out / "task2_kind_buffered_info.csv", index=False)
+    print(rk[rk.event_id.astype(str).str.startswith("pooled_")].to_string(index=False) if "event_id" in rk else rk)
+    perk = rk[~rk.event_id.astype(str).str.startswith("pooled_")]
+    sk = perk.groupby("kind").auroc.agg(["count", "median"])
+    sk["lo"], sk["hi"] = zip(*[M.median_ci(g.auroc.to_numpy()) for _, g in perk.groupby("kind")])
+    sk.to_csv(out / "task2_kind_buffered_summary.csv")
+    print(sk.round(3).to_string())
+if a.experiment == "kind":
+    raise SystemExit
 res = Parallel(n_jobs=4, backend="loky")(delayed(fold)(ev) for ev in s.event_id.unique())
 gbm = np.full(len(s), np.nan)
 n_near = {}

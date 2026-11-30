@@ -522,7 +522,7 @@ def fig5(rel):
     ax.plot([], [], "o", ms=4, mfc="white", mec=INK2, label="between passes before the storm")
     ax.plot([], [], "o", ms=4, color=INK2, label="across landfall (95 % interval below)")
     ax.legend(loc="upper left", bbox_to_anchor=(0, -0.24), fontsize=5.6, handletextpad=0.2, borderaxespad=0)
-    head(ax, "b", "Strong VV drops became more frequent in low, soaked fields", "single Sentinel-1 passes, relative orbit 48")
+    head(ax, "b", "Strong VV drops in low, soaked fields", "single Sentinel-1 passes, relative orbit 48")
 
     # c: composites hide it
     ax = fig.add_subplot(gs[0, 2])
@@ -544,7 +544,7 @@ def fig5(rel):
     ax.text(1.5, ax.get_ylim()[0], " landfall", fontsize=5.5, color=INK2, va="bottom", ha="left")
     ax.set_xlabel("Days from landfall")
     ax.set_ylabel("MNDWI (observed composites)")
-    head(ax, "c", "5-day composites hide it", "fields with ≥ 200 mm; median; band: IQR, HAND ≤ 1 m")
+    head(ax, "c", "No consistent response in 5-day composites", "fields with ≥ 200 mm; median; band: IQR, HAND ≤ 1 m")
 
     # d: freeze map
     k = int(np.searchsorted(times, pd.Timestamp("2018-01-17"), side="right")) - 1
@@ -595,6 +595,7 @@ def fig5(rel):
         usual_traj = np.nanmedian(np.nanmedian(np.stack(segs), 0)[cold], 0)
         d18 = np.nanmedian(nd[:, k + 1:k + 4], 1) - np.nanmedian(nd[:, k - 6:k], 1)
         excess = d18 - np.nanmedian(np.stack(dd_usual), 0)
+        n_years = np.isfinite(np.stack(dd_usual)).sum(0)
     x, m, lo, hi = _traj(nd, k, cold, pre, post)
     ax = fig.add_subplot(gs[1, 1])
     ax.axvspan(0, config.COMPOSITE_DAYS, color="#dce8f6", lw=0, zorder=0)
@@ -617,7 +618,7 @@ def fig5(rel):
 
     # f: excess per field
     ax = fig.add_subplot(gs[1, 2])
-    v = excess[cold & np.isfinite(excess)]
+    v = excess[cold & np.isfinite(excess) & (n_years >= 3)]          # as fpcube.validation
     bins = np.linspace(-0.3, 0.2, 51)
     hcount, _ = np.histogram(np.clip(v, bins[0], bins[-1]), bins)
     centers = (bins[:-1] + bins[1:]) / 2
@@ -633,7 +634,7 @@ def fig5(rel):
     ax.set_xlabel("ΔNDVI in 2018 minus usual ΔNDVI")
     ax.set_ylabel("Fields (%)")
     ax.grid(axis="x", visible=False)
-    head(ax, "f", "The freeze added 0.05 to the winter decline", f"per field, n = {num(len(v))}")
+    head(ax, "f", "2018 decline beyond the usual winter change", f"per field, n = {num(len(v))}")
     save(fig, "fig5_events")
 
 
@@ -688,22 +689,33 @@ def fig6(rel):
     ax.set_xticks(leads); ax.set_xlim(10, 65)
     ax.set_ylim(-12, 95)
     ax.set_xlabel("Lead time (days)"); ax.set_ylabel("MSE skill vs climatology (%)")
-    head(ax, "b", "Learned models beat climatology at every lead time",
+    head(ax, "b", "Forecast skill declines with lead time",
          "Task 1; 95 % interval; dashed: counties withheld from training")
 
     # c: Task 2
     if (b / "task2_results.csv").exists():
         r2 = pd.read_csv(b / "task2_results.csv")
-        r2 = r2[~r2.event_id.str.startswith("pooled_")]
+        rv = rel / "revision"
+        if (rv / "task2_buffered.csv").exists() and (rv / "task2_kind_buffered.csv").exists():
+            # LightGBM refitted with every event within 60 days of the held-out events removed from training
+            r2 = r2[r2.model == "rule_dNDVI_dMNDWI"]
+            for f_, exp in (("task2_buffered.csv", "leave_one_event_out"), ("task2_kind_buffered.csv",
+                                                                             "leave_one_kind_out")):
+                x = pd.read_csv(rv / f_)
+                x["experiment"], x["model"] = exp, "lightgbm"
+                r2 = pd.concat([r2, x], ignore_index=True)
+        r2 = r2[~r2.event_id.astype(str).str.startswith("pooled_")]
         kinds = ["drought", "extreme_rain", "freeze", "hurricane"]
         kind_lab = {"drought": "Drought onset", "extreme_rain": "Extreme rain", "freeze": "Freeze",
                     "hurricane": "Hurricane"}
         n_ev = r2[(r2.experiment == "leave_one_event_out") & (r2.model == "lightgbm")].groupby("kind").size()
+        buffered = (r2.experiment == "leave_one_kind_out").any() and "transformer" not in set(r2.model)
+        withheld = [("rule_dNDVI_dMNDWI", REF_L, "ΔNDVI–ΔMNDWI rule"), ("lightgbm", BLUE, "LightGBM")]
+        if not buffered:
+            withheld.append(("transformer", ORANGE, "Transformer"))
         panels = [("leave_one_event_out", "Same event type in training",
                    [("rule_dNDVI_dMNDWI", REF_L, "ΔNDVI–ΔMNDWI rule"), ("lightgbm", BLUE, "LightGBM")]),
-                  ("leave_one_kind_out", "Event type withheld",
-                   [("rule_dNDVI_dMNDWI", REF_L, "ΔNDVI–ΔMNDWI rule"), ("lightgbm", BLUE, "LightGBM"),
-                    ("transformer", ORANGE, "Transformer")])]
+                  ("leave_one_kind_out", "Event type withheld", withheld)]
         for pi, (exp, sub, models) in enumerate(panels):
             ax = fig.add_subplot(bot[pi])
             ax.axvspan(0, 0.5, color="#f4f3ef", lw=0, zorder=0)
@@ -734,7 +746,9 @@ def fig6(rel):
                       for _, col, lab in models]
                 ax.legend(handles=hs, loc="upper center", bbox_to_anchor=(-0.05, -0.3), ncol=3, fontsize=5.8,
                           handlelength=1.6, columnspacing=1.0, borderaxespad=0,
-                          title="dot: median over events; line: interquartile range", title_fontsize=5.6)
+                          title="dot: median over events; line: interquartile range"
+                                + ("\nevents within 60 days of the test events removed from training" if buffered else ""),
+                          title_fontsize=5.6)
 
     # d: Task 3
     p3 = b / "task3_results.csv"
@@ -772,7 +786,7 @@ def fig6(rel):
             ax.set_xlabel("AUROC")
             ax.set_title(sub, fontsize=6.2, color=INK2, loc="left", pad=3)
             if pi == 0:
-                head(ax, "d", "Field evidence adds modestly to forecasts of worsening", None, pad=12)
+                head(ax, "d", "Field evidence adds to the drought-map history", None, pad=12)
                 ax.text(0, -0.3, "Task 3, county drought class; line: 95 % interval", transform=ax.transAxes,
                         fontsize=5.6, color=MUTED, va="top")
     save(fig, "fig6_benchmark")

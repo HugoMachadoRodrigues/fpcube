@@ -626,7 +626,7 @@ def benchmark_design(rel):
         ("events", f"{kinds.get('hurricane', 0)} hurricanes, {kinds.get('extreme_rain', 0)} extreme rains,\n"
                    f"{kinds.get('freeze', 0)} freezes, {kinds.get('drought', 0)} drought onsets"),
         ("baselines", "ΔNDVI–ΔMNDWI rule, LightGBM,\ntransformer"),
-        ("metric", "AUROC per event")], ORANGE)
+        ("metric", "AUROC per event; events within 60 days\nof the test events removed from training")], ORANGE)
 
     # ---- Task 3 -------------------------------------------------------------------------------------------------
     smp = pd.read_parquet(rel / "benchmark" / "task3_samples.parquet")
