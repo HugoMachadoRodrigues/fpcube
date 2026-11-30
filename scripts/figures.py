@@ -644,11 +644,17 @@ def fig6(rel):
     if not b or not (b / "task1_results.csv").exists():
         print("fig6: no benchmark yet"); return
     r1 = pd.read_csv(b / "task1_results.csv")
+    abl = rel / "revision" / "task1_ablation.csv"
+    if abl.exists():                                   # anomaly persistence (robustness analyses, same test years)
+        x = pd.read_csv(abl)
+        x = x[x.model == "anomaly persistence"].assign(model="anomaly_persistence")
+        r1 = pd.concat([r1, x], ignore_index=True)
     fig = plt.figure(figsize=(W, 5.4))
     gs = GridSpec(2, 1, figure=fig, height_ratios=[1, 1.05], hspace=0.62)
     top = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0], wspace=0.42)
     bot = GridSpecFromSubplotSpec(1, 5, subplot_spec=gs[1], width_ratios=[1, 1, 0.62, 1, 1], wspace=0.1)
     style = {"persistence": (REF_D, (0, (3, 1.5)), "Persistence"), "climatology": (REF_L, "-", "Climatology"),
+             "anomaly_persistence": (MUTED, (0, (1, 1.2)), "Anomaly persistence"),
              "lightgbm": (BLUE, "-", "LightGBM"), "transformer": (ORANGE, "-", "Transformer")}
     leads = [15, 30, 45, 60]
 
@@ -656,10 +662,12 @@ def fig6(rel):
     ends = []
     for m, (col, ls, lab) in style.items():
         d = r1[(r1.split == "test") & (r1.model == m)].sort_values("horizon_days")
+        if not len(d):
+            continue
         ax.fill_between(d.horizon_days, d.rmse_lo, d.rmse_hi, color=col, alpha=0.12, lw=0)
         ax.plot(d.horizon_days, d.rmse, color=col, ls=ls, marker="o", ms=2.8, lw=1.2)
         ends.append((d.rmse.iloc[-1], col, lab))
-    for (y, col, lab), yl in zip(ends, spread([e[0] for e in ends], 0.0075)):
+    for (y, col, lab), yl in zip(ends, spread([e[0] for e in ends], 0.0085)):
         ax.annotate(lab, (60, yl), xytext=(5, 0), textcoords="offset points", fontsize=6, color=col, va="center",
                     fontweight="bold", annotation_clip=False)
     ax.set_xticks(leads); ax.set_xlim(12, 63)
@@ -755,7 +763,15 @@ def fig6(rel):
     if p3.exists() and "auroc_worse" in pd.read_csv(p3, nrows=1):
         r3 = pd.read_csv(p3)
         r3 = r3[r3.split == "test"].set_index("model")
+        sens = rel / "revision" / "task3_sensitivity.csv"
+        if sens.exists():                              # transition climatology + rainfall (robustness analyses)
+            z = pd.read_csv(sens)
+            z = z[(z.split == "test") & (z.model == "transition climatology + rainfall") & (z.metric == "auroc")
+                  & z.minus.isna()].iloc[0]
+            r3.loc["climatology_rainfall", ["auroc_worse", "auroc_worse_lo", "auroc_worse_hi"]] = [
+                z.value, z.lo_month, z.hi_month]
         models = [("transition_climatology", REF_L, "Transition\nclimatology"),
+                  ("climatology_rainfall", ORANGE, "Transition clim.\n+ rainfall"),
                   ("lightgbm_usdm_only", BLUE_L, "LightGBM,\nUSDM only"),
                   ("lightgbm_with_fields", BLUE, "LightGBM,\nwith fields"),
                   ("attention_mil", AQUA, "Attention MIL,\nwith fields")]
@@ -764,6 +780,8 @@ def fig6(rel):
             ax.axvspan(0, 0.5, color="#f4f3ef", lw=0, zorder=0)
             ax.axvline(0.5, color=MUTED, lw=0.6, ls=(0, (2, 2)))
             for yi, (m, col, lab) in enumerate(models):
+                if m not in r3.index or pd.isna(r3.loc[m, f"auroc_{dirn}"]):
+                    continue
                 v, lo, hi = r3.loc[m, [f"auroc_{dirn}", f"auroc_{dirn}_lo", f"auroc_{dirn}_hi"]]
                 ax.plot([lo, hi], [-yi, -yi], color=col, lw=1.4, alpha=0.7, solid_capstyle="butt")
                 ax.plot(v, -yi, "o", ms=4, color=col, mec="white", mew=0.4, zorder=3)
@@ -773,12 +791,12 @@ def fig6(rel):
             if gp.exists():
                 gg = pd.read_csv(gp).set_index(["split", "direction"]).loc[("test", dirn)]
                 sig = gg.lo > 0
-                ax.annotate(f"fields add {gg.iloc[0]:+.2f}\n[{gg.lo:+.2f}, {gg.hi:+.2f}]", (0.31, -1.5),
+                ax.annotate(f"fields add {gg.iloc[0]:+.2f}\n[{gg.lo:+.2f}, {gg.hi:+.2f}]", (0.31, -2.5),
                             fontsize=5.6, va="center", ha="left", color=BLUE_D if sig else MUTED,
                             fontweight="bold" if sig else "normal",
                             bbox=dict(fc="white", ec="none", pad=0.8, alpha=0.9))
             ax.set_xlim(0.3, 1.0)
-            ax.set_ylim(-3.55, 0.55)
+            ax.set_ylim(-4.55, 0.55)
             ax.set_yticks(-np.arange(len(models)))
             ax.set_yticklabels([lab for _, _, lab in models] if pi == 0 else [])
             ax.tick_params(axis="y", length=0)

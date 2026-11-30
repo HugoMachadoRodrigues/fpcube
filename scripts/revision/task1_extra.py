@@ -6,7 +6,9 @@ observed NDVI (2016-2022). Ablation models add input groups in turn:
 M1 NDVI history (+ horizon), M2 + season, M3 + other optical (EVI, NDMI), M4 + weather (rain, temperature, VPD),
 M5 + Sentinel-1 (VV, VH), M6 + soil and terrain (= the full model of the paper).
 Also reports the paired difference in skill between successive ablation models (two-way cluster bootstrap), the
-scores on the field-issue dates common to all four horizons, and an accounting of the samples by horizon.
+scores on the field-issue dates common to all four horizons, an accounting of the samples by horizon, the scores
+on the high-confidence fields only (tier A without flag_few_interior), and intervals from a bootstrap with 60-day
+blocks of issue dates (two consecutive issue dates per block) instead of single issue dates.
 
 python scripts/revision/task1_extra.py [--release v1.3]
 """
@@ -94,7 +96,8 @@ def paired_gain(y, pa, pb, ref, cl1, cl2, B=500):
 
 
 county = fields.county.to_numpy()
-rows, gains, common_rows = [], [], []
+rows, gains, common_rows, hc_rows, blk_rows = [], [], [], [], []
+hc_field = ((fields.tier == "A") & ~fields.flag_few_interior.astype(bool)).to_numpy()
 order = list(MODELS)
 for split in ("test", "test_spatial"):
     d = s[s.split == split]
@@ -120,6 +123,23 @@ for split in ("test", "test_spatial"):
             g, lo, hi = paired_gain(y[k], preds[a_][k], preds[b_][k], c_target[k], cl1[k], cl2[k])
             gains.append({"split": split, "horizon_days": 5 * h, "model": a_, "minus": b_, "skill_gain": g,
                           "lo": lo, "hi": hi})
+    hc = hc_field[f]
+    blk = t // 12                                          # 60-day blocks of issue dates (issue dates 30 days apart)
+    for h in T.HORIZONS:
+        k = (d.h == h).to_numpy() & common
+        for name in ("persistence", "anomaly persistence", "M6 + soil and terrain"):
+            kk = k & hc
+            r = M.regression_metrics(y[kk], preds[name][kk], ref=c_target[kk])
+            r.update(M.regression_ci(y[kk], preds[name][kk], c_target[kk], cl1[kk], cl2[kk]))
+            hc_rows.append({"split": split, "horizon_days": 5 * h, "model": name, **r})
+            r = M.regression_metrics(y[k], preds[name][k], ref=c_target[k])
+            r.update(M.regression_ci(y[k], preds[name][k], c_target[k], cl1[k], blk[k]))
+            blk_rows.append({"split": split, "horizon_days": 5 * h, "model": name, "minus": "", **r})
+        for a_, b_ in [("M2 + season", "M1 NDVI history"), ("M4 + weather", "M3 + EVI, NDMI"),
+                       ("M5 + Sentinel-1", "M4 + weather")]:
+            g, lo, hi = paired_gain(y[k], preds[a_][k], preds[b_][k], c_target[k], cl1[k], blk[k])
+            blk_rows.append({"split": split, "horizon_days": 5 * h, "model": a_, "minus": b_, "skill_vs_ref": g,
+                             "skill_lo": lo, "skill_hi": hi})
     # field-issue dates present at all four horizons with every prediction available
     key = pd.Series(list(zip(f, t)))
     ok_all = pd.Series(common).groupby(key.values).transform("sum").to_numpy() == len(T.HORIZONS)
@@ -134,6 +154,8 @@ res = pd.DataFrame(rows)
 res.to_csv(out / "task1_ablation.csv", index=False)
 pd.DataFrame(gains).to_csv(out / "task1_ablation_gains.csv", index=False)
 pd.DataFrame(common_rows).to_csv(out / "task1_common_population.csv", index=False)
+pd.DataFrame(hc_rows).to_csv(out / "task1_high_confidence.csv", index=False)
+pd.DataFrame(blk_rows).to_csv(out / "task1_block_bootstrap.csv", index=False)
 
 # sample accounting by horizon (test splits): field-issue dates with enough history, observed target, target in
 # the same split as the issue date, scored (climatology and every baseline available)

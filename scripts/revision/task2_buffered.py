@@ -5,7 +5,9 @@ windows overlap the held-out event. Here every event whose date is within 60 day
 removed from training and validation, so no training sample shares days with the test samples. The same buffer is
 applied to the leave-one-kind-out experiment: when a kind is held out, events of the other kinds within 60 days of
 any held-out event are removed from training and from the validation used for early stopping. LightGBM settings,
-samples and features are those of fpcube.benchmark.run.task2 (the transformer is not refitted).
+samples and features are those of fpcube.benchmark.run.task2 (the transformer is not refitted). The buffered
+leave-one-event-out predictions are also scored on the high-confidence fields only (tier A without
+flag_few_interior).
 
 python scripts/revision/task2_buffered.py [--release v1.3]
 """
@@ -97,6 +99,18 @@ for ev, p, n in res:
 rows = pd.DataFrame(_task2_scores(s, {"lightgbm_buffered": gbm}, f"leave_one_event_out_buffer{a.buffer_days}d"))
 rows["n_events_removed"] = rows.event_id.map(n_near)
 rows.to_csv(out / "task2_buffered.csv", index=False)
+hcf = ((fields.tier == "A") & ~fields.flag_few_interior.astype(bool)).to_numpy()
+keep = hcf[s.f.to_numpy()]
+sh = s[keep].reset_index(drop=True)
+rh = pd.DataFrame(_task2_scores(sh, {"lightgbm_buffered": gbm[keep]},
+                                f"leave_one_event_out_buffer{a.buffer_days}d_high_confidence"))
+rh = rh[rh.auroc.notna() & (rh.n >= 40)]
+rh.to_csv(out / "task2_buffered_high_confidence.csv", index=False)
+ph = rh[~rh.event_id.str.startswith("pooled_")]
+sh_ = ph.groupby("kind").auroc.agg(["count", "median"])
+sh_["lo"], sh_["hi"] = zip(*[M.median_ci(g.auroc.to_numpy()) for _, g in ph.groupby("kind")])
+sh_.to_csv(out / "task2_buffered_high_confidence_summary.csv")
+print(sh_.round(3).to_string())
 per = rows[~rows.event_id.str.startswith("pooled_")]
 summ = per.groupby("kind").auroc.agg(["count", "median"])
 summ["lo"], summ["hi"] = zip(*[M.median_ci(g.auroc.to_numpy()) for _, g in per.groupby("kind")])
