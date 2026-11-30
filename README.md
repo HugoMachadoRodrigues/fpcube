@@ -234,4 +234,16 @@ DOI of the release you used (see `CITATION.cff`).
 ## Licence
 
 Code: MIT. Data: CC BY 4.0. The data set contains modified Copernicus Sentinel data (2016–2026); the attributions of
-all sources are listed in `DATASHEET.md`.
+all sources are listed in `DATASHEET.md`. Every source is in the public domain or may be redistributed with
+attribution. The datasheet deposited with v1.3 omits three credits, which also apply:
+
+- Sentinel-1 RTC: radiometric terrain correction by Catalyst, distributed by the Microsoft Planetary Computer
+  (CC BY 4.0).
+- Official land use (tier C and the validation table): Statewide Land Use FLUCCS, from the land-use maps of the five
+  Florida water management districts and the Florida Department of Environmental Protection, compiled by the
+  University of Florida GeoPlan Center.
+- U.S. Drought Monitor: data courtesy of NDMC, via https://droughtmonitor.unl.edu; jointly produced by the National
+  Drought Mitigation Center at the University of Nebraska-Lincoln, USDA, NOAA and NASA.
+
+Field boundaries derive from the statewide parcel data of Florida's county property appraisers, compiled by the
+Florida Department of Revenue Property Tax Oversight program.

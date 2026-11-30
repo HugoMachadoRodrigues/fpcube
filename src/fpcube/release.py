@@ -178,20 +178,32 @@ x <- fpc_composites(fields = f$field_id[1:10], vars = c("ndvi", "vv_db", "ppt_su
 
 ## Source data and attribution
 - **Contains modified Copernicus Sentinel data (2016-2026)**: Sentinel-1 backscatter, and Sentinel-2 through HLS S30.
+- Sentinel-1 RTC: radiometric terrain correction by Catalyst, distributed by the Microsoft Planetary Computer
+  (CC BY 4.0).
 - HLS v2.0 (S30, L30): NASA LP DAAC; Landsat data courtesy of the U.S. Geological Survey.
 - PRISM daily data: PRISM Group, Oregon State University, https://prism.oregonstate.edu, accessed {prism_date}.
 - Cropland Data Layer and pasture condition: USDA National Agricultural Statistics Service.
-- Field geometry: Florida Department of Revenue statewide parcel data (public record; no owner information kept).
+- Field geometry: statewide parcel data of Florida's county property appraisers, compiled by the Florida Department
+  of Revenue Property Tax Oversight program and served by the Florida Department of Agriculture and Consumer
+  Services (public record; only the land-use code and the agricultural-exemption flag are kept, no owner
+  information and no parcel identifiers).
+- Official land use (tier C and the validation table): Statewide Land Use FLUCCS, from the land-use maps of the
+  Northwest Florida, Suwannee River, St. Johns River, Southwest Florida and South Florida Water Management
+  Districts and the Florida Department of Environmental Protection, compiled by the University of Florida GeoPlan
+  Center (Florida Geographic Data Library).
 - gNATSGO: USDA Natural Resources Conservation Service. 3DEP DEM: U.S. Geological Survey.
 - C-CAP 2016 land cover: NOAA Office for Coastal Management.
-- U.S. Drought Monitor: jointly produced by the National Drought Mitigation Center at the University of
-  Nebraska-Lincoln, the U.S. Department of Agriculture and the National Oceanic and Atmospheric Administration.
+- U.S. Drought Monitor: data courtesy of NDMC, via https://droughtmonitor.unl.edu. The U.S. Drought Monitor is
+  jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, the U.S.
+  Department of Agriculture, the National Oceanic and Atmospheric Administration and NASA.
 - Hurricane tracks: NOAA National Hurricane Center (HURDAT2 and working best tracks).
 - ESA WorldCover 2021 (validation table only): (c) ESA WorldCover project 2021 / Contains modified Copernicus
   Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
 
 ## Distribution and licence
-CC BY 4.0. DOI in the README. STAC catalog: `stac/catalog.json`. Checksums of every file, including the Zarr
+CC BY 4.0. Every source is in the public domain or may be redistributed with attribution (Copernicus Sentinel
+data, ESA WorldCover and Sentinel-1 RTC under their open terms or CC BY 4.0, PRISM and the U.S. Drought Monitor
+under their terms of use, Florida public records); the attributions above apply to any reuse. DOI in the README. STAC catalog: `stac/catalog.json`. Checksums of every file, including the Zarr
 store, in `SHA256SUMS`. On Zenodo each directory is one zip: unzip them in one folder to recover this layout
 (`unzip cube.zarr.zip -d cube.zarr`, or open `cube.zarr.zip` directly with zarr's `ZipStore`). The yearly
 composite files are uploaded as they are (`composites_YYYY.parquet`), so single years can be downloaded alone; put
