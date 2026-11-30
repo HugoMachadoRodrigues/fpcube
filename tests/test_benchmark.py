@@ -206,3 +206,13 @@ def test_scene_shift_fills_only_unassessed_records():
     assert s.qa_geometry_status.tolist() == ["pass", "pass", "fail", "not_assessed"]
     assert s.qa_use.tolist() == [True, True, False, True]
     assert s.shift_row.iloc[0] == 0.2                      # the field-window estimate is never replaced
+
+
+def test_event_period_contains_the_event():
+    import pandas as pd
+    from fpcube.benchmark.tasks import event_period
+    times = pd.date_range("2022-09-01", periods=12, freq="5D")
+    for d, start in (("2022-09-28", "2022-09-26"), ("2022-09-26", "2022-09-26"), ("2022-09-30", "2022-09-26")):
+        t = event_period(times, d)
+        assert times[t] == pd.Timestamp(start)
+        assert times[t - 1] + pd.Timedelta(days=4) < pd.Timestamp(d) < times[t + 1]   # windows exclude the event

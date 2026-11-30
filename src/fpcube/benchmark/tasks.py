@@ -268,12 +268,18 @@ def task2_events(fields, tracks, landfalls, usdm):
     return ev
 
 
+def event_period(times, date):
+    """Index of the period that CONTAINS the date (periods are labelled by their first day). The event period mixes
+    days before and after the event, so the windows around it are t-6..t-1 (before) and t+1..t+6 (after)."""
+    return int(np.searchsorted(times, pd.Timestamp(date), side="right")) - 1
+
+
 def task2_samples(events, cube, neg_ratio=1.0, seed=SEED):
     rng = np.random.default_rng(seed)
     times = pd.DatetimeIndex(cube.time.values)
     rows = []
     for e in events:
-        t = int(np.searchsorted(times, e["date"]))
+        t = event_period(times, e["date"])
         if t < 6 or t + 6 >= len(times):
             continue
         neg = e["neg"]

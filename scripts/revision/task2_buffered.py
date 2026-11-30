@@ -12,6 +12,7 @@ flag_few_interior).
 python scripts/revision/task2_buffered.py [--release v1.3]
 """
 import argparse
+from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
@@ -27,10 +28,11 @@ from fpcube.benchmark.run import VARS, _task2_scores
 ap = argparse.ArgumentParser()
 ap.add_argument("--release", default="v1.3")
 ap.add_argument("--buffer-days", type=int, default=60)
+ap.add_argument("--out-dir", default=None)
 ap.add_argument("--experiment", choices=["event", "kind", "both"], default="both")
 a = ap.parse_args()
 rel = config.RELEASE / a.release
-out = rel / "revision"
+out = Path(a.out_dir) if a.out_dir else rel / "revision"
 out.mkdir(exist_ok=True)
 
 cube = T.observed_only(xr.open_zarr(rel / "cube.zarr")[VARS["task2"]].load())

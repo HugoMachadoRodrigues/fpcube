@@ -176,7 +176,7 @@ def fig1(rel):
                     handleheight=1.1, labelspacing=0.9, borderaxespad=0)
     for t in leg.get_texts():
         t.set_color(INK)
-    ax.text(0.02, 0.36 if len(TIERS) < 3 else 0.43, f"{num(len(f))} persistent pasture fields\n{f.area_ha.sum() / 1e6:.2f} Mha",
+    ax.text(0.02, 0.36 if len(TIERS) < 3 else 0.43, f"{num(len(f))} pasture fields\n{f.area_ha.sum() / 1e6:.2f} Mha",
             transform=ax.transAxes, fontsize=7, color=INK, va="bottom", fontweight="bold")
     head(ax, "a", "Pasture fields of the Florida Pasture Cube", "fields delineated from CDL 2016–2025 and tax parcels"
          + ("; tier C from official land use" if "C" in TIERS else ""))
@@ -524,27 +524,25 @@ def fig5(rel):
     ax.legend(loc="upper left", bbox_to_anchor=(0, -0.24), fontsize=5.6, handletextpad=0.2, borderaxespad=0)
     head(ax, "b", "Strong VV drops in low, soaked fields", "single Sentinel-1 passes, relative orbit 48")
 
-    # c: composites hide it
+    # c: share of fields with an MNDWI rise in the 5-day composites (exploratory; scripts/revision/ian_optical.py)
     ax = fig.add_subplot(gs[0, 2])
-    hand = f.hand_mean_m.to_numpy()
-    hit = rain >= 200
-    rows3 = [(hit & (hand <= 1), HAND_C[0], "HAND ≤ 1 m"), (hit & (hand > 1) & (hand < 3), HAND_C[1], "1–3 m"),
-             (hit & (hand >= 3), HAND_C[2], "≥ 3 m")]
-    rows3[0] = (rows3[0][0], rows3[0][1], "≤ 1 m")
-    ends = []
-    for rows_, col, lab in rows3:
-        x, m, lo, hi = _traj(cube.mndwi.values, k, rows_)
-        if rows_.sum() and lab == "≤ 1 m":
-            ax.fill_between(x, lo, hi, color=col, alpha=0.12, lw=0)
-        ok = np.isfinite(m)
-        ax.plot(x[ok], m[ok], color=col, lw=1.1, marker="o", ms=1.6, label=lab)
-    ax.legend(loc="upper right", fontsize=5.8, handlelength=1.4, borderaxespad=0.2, title="HAND",
-              title_fontsize=5.8, alignment="left")
-    ax.axvline(0, color=MUTED, lw=0.6, ls=(0, (2, 2)))
-    ax.text(1.5, ax.get_ylim()[0], " landfall", fontsize=5.5, color=INK2, va="bottom", ha="left")
-    ax.set_xlabel("Days from landfall")
-    ax.set_ylabel("MNDWI (observed composites)")
-    head(ax, "c", "No consistent response in 5-day composites", "fields with ≥ 200 mm; median; band: IQR, HAND ≤ 1 m")
+    io = pd.read_csv(rel / "revision" / "aligned" / "ian_optical_periods.csv", parse_dates=["period"])
+    isum = pd.read_csv(rel / "revision" / "aligned" / "ian_optical_summary.csv")
+    isum = isum[isum.threshold == 0.1].set_index("group")
+    for g_, lab, col in (("lt50mm", "< 50 mm (control)", REF_L), ("ge3", "HAND ≥ 3 m", HAND_C[2]),
+                         ("1to3", "HAND 1–3 m", HAND_C[1]), ("le1", "HAND ≤ 1 m", HAND_C[0])):
+        x = io[(io.group == g_) & io.period.between("2022-08-20", "2022-11-05")].sort_values("period")
+        dd = (x.period - pd.Timestamp("2022-09-26")).dt.days           # centre of the period minus landfall
+        ax.plot(dd, x.s10, color=col, lw=1.1, marker="o", ms=2, label=lab)
+        ax.plot([0, 0], isum.loc[g_, ["lo", "hi"]].to_numpy(float), color=col, lw=0.8)
+    ax.axvline(0, color=MUTED, lw=0.6, ls=(0, (2, 2)), zorder=0)
+    ax.text(-2.5, 19.5, "landfall period\n(images of 30 Sep)", fontsize=5.3, color=INK2, va="top", ha="right")
+    ax.set_ylim(-0.8, 34); ax.set_xlim(-38, 38)
+    hd, lb = ax.get_legend_handles_labels()
+    ax.legend(hd[::-1], lb[::-1], loc="upper right", fontsize=5.4, handlelength=1.2, borderaxespad=0.1)
+    ax.set_xlabel("Days from landfall (centre of period)")
+    ax.set_ylabel("Fields with MNDWI rise > 0.1 (%)")
+    head(ax, "c", "MNDWI rose in low, soaked fields", "5-day composites; fields with ≥ 200 mm by HAND")
 
     # d: freeze map
     k = int(np.searchsorted(times, pd.Timestamp("2018-01-17"), side="right")) - 1
@@ -702,8 +700,10 @@ def fig6(rel):
 
     # c: Task 2
     if (b / "task2_results.csv").exists():
-        r2 = pd.read_csv(b / "task2_results.csv")
-        rv = rel / "revision"
+        rv = rel / "revision" / "aligned"                   # event period in neither window
+        if not (rv / "task2_results.csv").exists():
+            rv = rel / "revision"
+        r2 = pd.read_csv((rv if (rv / "task2_results.csv").exists() else b) / "task2_results.csv")
         if (rv / "task2_buffered.csv").exists() and (rv / "task2_kind_buffered.csv").exists():
             # LightGBM refitted with every event within 60 days of the held-out events removed from training
             r2 = r2[r2.model == "rule_dNDVI_dMNDWI"]

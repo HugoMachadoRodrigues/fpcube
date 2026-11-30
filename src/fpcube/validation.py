@@ -318,7 +318,8 @@ def physical(cube, fields, B=1000):
            "vv_wet_minus_dry_db_median": float(np.nanmedian(dvv)),
            "vv_wet_gt_dry_frac": float(np.nanmean(dvv > 0))}
     # (d) Ian: rain in the two periods around landfall; change of observed MNDWI (max of the 3 periods after vs median
-    # of the 6 before) and VV (min of the 2 after vs median of the 6 before), by HAND class
+    # of the 6 before) and VV (min of the 2 after vs median of the 6 before), by HAND class. Landfall falls inside
+    # period k - 1 (26-30 Sep), which belongs to neither window
     ian = pd.Timestamp("2022-09-28")
     k = int(np.searchsorted(times, ian))
     if "hand_mean_m" in fields and 0 < k < len(times) - 3:
@@ -327,8 +328,8 @@ def physical(cube, fields, B=1000):
         mn = obs_cube.mndwi.values
         with np.errstate(all="ignore"), __import__("warnings").catch_warnings():
             __import__("warnings").simplefilter("ignore", RuntimeWarning)
-            dm = np.nanmax(mn[:, k:k + 3], axis=1) - np.nanmedian(mn[:, k - 6:k], axis=1)
-            dv = np.nanmin(vv[:, k:k + 2], axis=1) - np.nanmedian(vv[:, k - 6:k], axis=1)
+            dm = np.nanmax(mn[:, k:k + 3], axis=1) - np.nanmedian(mn[:, k - 7:k - 1], axis=1)
+            dv = np.nanmin(vv[:, k:k + 2], axis=1) - np.nanmedian(vv[:, k - 7:k - 1], axis=1)
         hand = fields.hand_mean_m.to_numpy()
         county = fields.county.to_numpy()
         classes = {"le1": hand <= 1, "1to3": (hand > 1) & (hand < 3), "ge3": hand >= 3}

@@ -579,7 +579,7 @@ def benchmark_design(rel):
 
     # ---- Task 2 -------------------------------------------------------------------------------------------------
     _head(bg, 3.5, 100.0, "b", "Task 2 · event exposure",
-          "Hurricane Ian, landfall 28 Sep 2022: two fields, 30 days either side")
+          "Hurricane Ian, landfall 28 Sep 2022: two fields, six periods either side")
     te = period("2022-09-28")
     off = (pd.Timestamp("2022-09-28") - times[te]).days
     d0, d1 = -36.0, 36.0
@@ -588,15 +588,16 @@ def benchmark_design(rel):
     rows = [("FPC067081", "Hardee County: exposed", ORANGE, yA2), ("FPC004444", "Escambia County: not exposed",
                                                                     REF_D, yB2)]
     for sgn in (-1, 1):
-        bg.add_patch(Rectangle((X2(min(0, 30 * sgn)), 64.0), abs(X2(30) - X2(0)), 27.5, fc=SHADE, ec="none",
-                               zorder=0))
-    bg.text(X2(-15), 92.0, "before", fontsize=5.4, color=INK2, ha="center", va="bottom")
-    bg.text(X2(15), 92.0, "after", fontsize=5.4, color=INK2, ha="center", va="bottom")
+        w0 = -30 - off if sgn < 0 else 5 - off             # six periods before and after the event period
+        bg.add_patch(Rectangle((X2(w0), 64.0), X2(30) - X2(0), 27.5, fc=SHADE, ec="none", zorder=0))
+    bg.text(X2(-15 - off), 92.0, "six periods before", fontsize=5.4, color=INK2, ha="center", va="bottom")
+    bg.text(X2(20 - off), 92.0, "six periods after", fontsize=5.4, color=INK2, ha="center", va="bottom")
+    bg.text(X2(2.5 - off), 92.0, "event period", fontsize=5.0, color=MUTED, ha="center", va="bottom")
     allv = []
     data = []
     for fid_, name, col, yb in rows:
         i = fid[fid_]
-        sl = slice(te - 6, te + 6)
+        sl = slice(te - 6, te + 7)
         v_ = cube.ndvi.isel(field=i, time=sl).values
         n_ = cube.n_optical_obs.isel(field=i, time=sl).values
         rain = float(cube.ppt_sum.isel(field=i, time=te).values)
@@ -609,10 +610,10 @@ def benchmark_design(rel):
             dc = (j - 6) * 5 + 2.5 - off
             if nn > 0 and np.isfinite(val):
                 bg.plot(X2(dc), Yr(val), "o", ms=2.8, color=col, mec="white", mew=0.4, zorder=4)
-        bg.text(X2(-29.5), yb + hr + 1.6, name, fontsize=5.4, color=col, ha="left", va="center", fontweight="bold")
-        bg.text(X2(29.5), yb + hr + 1.6, f"{rain:.0f} mm of rain in the landfall period", fontsize=5.1,
+        bg.text(X2(-29.5 - off), yb + hr + 1.6, name, fontsize=5.4, color=col, ha="left", va="center", fontweight="bold")
+        bg.text(X2(34.5 - off), yb + hr + 1.6, f"{rain:.0f} mm of rain in the landfall period", fontsize=5.1,
                 color=INK2, ha="right", va="center")
-        bg.plot([X2(-30), X2(30)], [yb - 0.6, yb - 0.6], color="#d4d2c9", lw=0.4, zorder=1)
+        bg.plot([X2(-30 - off), X2(35 - off)], [yb - 0.6, yb - 0.6], color="#d4d2c9", lw=0.4, zorder=1)
         bg.text(XL - 1.0, yb + hr / 2, "NDVI", fontsize=5.2, color=col, ha="right", va="center")
     bg.plot([X2(0)] * 2, [62.5, 92.0], color=INK, lw=0.8, zorder=5)
     bg.text(X2(0) + 0.6, 62.6, "event date", fontsize=5.2, color=INK, va="bottom", ha="left")
@@ -620,7 +621,7 @@ def benchmark_design(rel):
     res2 = res2[(res2.experiment == "leave_one_event_out") & ~res2.event_id.str.startswith("pooled_")]
     kinds = res2.drop_duplicates("event_id").kind.value_counts()
     _card(bg, xc, 92.0, wc, [
-        ("inputs", "observed NDVI, NDMI, MNDWI, EVI, VV, VH\n30 days before and after the event date"),
+        ("inputs", "observed NDVI, NDMI, MNDWI, EVI, VV, VH,\nsix periods before and after the event period"),
         ("label", "exposed or not, from rain, distance to\nthe track, frost or drought maps,\n"
                   "none of which is an input"),
         ("events", f"{kinds.get('hurricane', 0)} hurricanes, {kinds.get('extreme_rain', 0)} extreme rains,\n"
