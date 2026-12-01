@@ -652,7 +652,7 @@ def fig6(rel):
     top = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0], wspace=0.42)
     bot = GridSpecFromSubplotSpec(1, 5, subplot_spec=gs[1], width_ratios=[1, 1, 0.62, 1, 1], wspace=0.1)
     style = {"persistence": (REF_D, (0, (3, 1.5)), "Persistence"), "climatology": (REF_L, "-", "Climatology"),
-             "anomaly_persistence": (MUTED, (0, (1, 1.2)), "Anomaly persistence"),
+             "anomaly_persistence": (MUTED, (0, (1, 1.2)), "Anomaly\npersistence"),
              "lightgbm": (BLUE, "-", "LightGBM"), "transformer": (ORANGE, "-", "Transformer")}
     leads = [15, 30, 45, 60]
 
@@ -666,8 +666,8 @@ def fig6(rel):
         ax.plot(d.horizon_days, d.rmse, color=col, ls=ls, marker="o", ms=2.8, lw=1.2)
         ends.append((d.rmse.iloc[-1], col, lab))
     for (y, col, lab), yl in zip(ends, spread([e[0] for e in ends], 0.0085)):
-        ax.annotate(lab, (60, yl), xytext=(5, 0), textcoords="offset points", fontsize=6, color=col, va="center",
-                    fontweight="bold", annotation_clip=False)
+        ax.annotate(lab, (60, yl), xytext=(5, -3 if "\n" in lab else 0), textcoords="offset points", fontsize=6, color=col, va="bottom" if "\n" in lab else "center",
+                    linespacing=1.0, fontweight="bold", annotation_clip=False)
     ax.set_xticks(leads); ax.set_xlim(12, 63)
     ax.set_xlabel("Lead time (days)"); ax.set_ylabel("NDVI RMSE")
     ax.annotate("lower is better", (0.02, 0.03), xycoords="axes fraction", fontsize=5.6, color=MUTED)

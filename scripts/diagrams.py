@@ -207,7 +207,7 @@ def workflow(rel):
                                  "Hurricane Ian,\nthe 2018 freeze, NASS\npasture condition", "validation/"),
         ("Benchmark", "1  NDVI 15–60 days ahead\n2  exposure to an event\n3  county drought class\n"
                       "    four weeks ahead", "benchmark/"),
-        ("Release v1.3 on Zenodo", "DOI 10.5281/zenodo.24542431\nSTAC catalogue, checksums,\n"
+        ("Release v1.3.1 on Zenodo", "DOI 10.5281/zenodo.24702238\nSTAC catalogue, checksums,\n"
                                    "datasheet; read with\nfpcubeR (R) and\nfpcube.read (Python)", None),
     ]
     for i, (t, b, foot) in enumerate(eboxes):
