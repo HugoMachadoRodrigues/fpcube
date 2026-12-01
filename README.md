@@ -1,7 +1,7 @@
 # fpcube: the Florida Pasture Cube
 
 [![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24542303.svg)](https://doi.org/10.5281/zenodo.24542303)
-[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24542431.svg)](https://doi.org/10.5281/zenodo.24542431)
+[![Data DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24702238.svg)](https://doi.org/10.5281/zenodo.24702238)
 [![Tests](https://github.com/HugoMachadoRodrigues/fpcube/actions/workflows/tests.yml/badge.svg)](https://github.com/HugoMachadoRodrigues/fpcube/actions/workflows/tests.yml)
 
 `fpcube` builds, validates and documents the **Florida Pasture Cube**, a field-level data set of Florida grazing
@@ -29,7 +29,7 @@ fields, composites, observations and labels, and adds drought classes, anomalies
 
 | | |
 |---|---|
-| Data (v1.3) | Zenodo, [10.5281/zenodo.24542431](https://doi.org/10.5281/zenodo.24542431) (CC BY 4.0); all versions: [10.5281/zenodo.24542430](https://doi.org/10.5281/zenodo.24542430) |
+| Data (v1.3.1) | Zenodo, [10.5281/zenodo.24702238](https://doi.org/10.5281/zenodo.24702238) (CC BY 4.0); all versions: [10.5281/zenodo.24542430](https://doi.org/10.5281/zenodo.24542430) |
 | Code | this repository (MIT); archived on Zenodo with each release: [10.5281/zenodo.24542303](https://doi.org/10.5281/zenodo.24542303) (resolves to the latest version) |
 | Datasheet | `DATASHEET.md` in the data record |
 
@@ -227,8 +227,8 @@ Release v1.3 was produced by commit `db2b57d`, with code hash `1a5eb14ada85067b`
 
 ## Citation
 
-Cite the data set as: Rodrigues, H. (2026). Florida Pasture Cube v1.3: field-level time series of persistent pasture
-fields in Florida, 2016-2026 [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24542431. Cite this code through the
+Cite the data set as: Rodrigues, H. (2026). Florida Pasture Cube v1.3.1: field-level time series of persistent pasture
+fields in Florida, 2016-2026 [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24702238. Cite this code through the
 DOI of the release you used (see `CITATION.cff`).
 
 ## Licence

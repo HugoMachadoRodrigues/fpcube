@@ -1,0 +1,176 @@
+{
+  "title": "Florida Pasture Cube v1.3.1: field-level time series of persistent pasture fields in Florida, 2016-2026",
+  "description": "<p>The Florida Pasture Cube is a field-level data set of Florida grazing lands. It covers 62,847 persistent pasture fields (0.98 Mha) with a 5-day time series from 1 January 2016 to 29 October 2026 (791 periods).</p>\n<p><strong>Per field and 5-day period.</strong></p>\n<ul>\n<li><strong>Optical:</strong> HLS v2.0 surface reflectance (blue, green, red, NIR, SWIR1, SWIR2) and the indices NDVI, EVI, NDMI, MNDWI and NBR, with the within-field NDVI standard deviation, the Fmask water fraction, the number of usable observations and a gap-filling flag.</li>\n<li><strong>Radar:</strong> Sentinel-1 RTC VV and VH backscatter.</li>\n<li><strong>Weather:</strong> PRISM precipitation, temperature and vapour-pressure deficit.</li>\n</ul>\n<p><strong>Per field.</strong> Geometry, tier, county, area and shape, the CDL pasture fraction of each year, quality flags, gNATSGO soil (map unit, AWS, SOC, drainage, flooding, hydrologic group, water-table depth), 3DEP terrain (elevation, slope, TWI, HAND) and C-CAP wetland context.</p>\n<p><strong>Per field and acquisition.</strong> Long tables of every HLS granule and Sentinel-1 acquisition, with clear-pixel counts, geometric shift, sensor and orbit, so every composite can be traced to the observations it came from.</p>\n<p><strong>Labels.</strong> US Drought Monitor (county-week), NASS pasture condition (state-week), and hurricane tracks and landfalls.</p>\n<p><strong>Validation.</strong> Tables comparing the fields with the official FLUCCS land use of the five water management districts and with ESA WorldCover 2021.</p>\n<p><strong>Benchmark.</strong> Three tasks with fixed splits and baseline results: greenness forecasting, event exposure detection, and forecasting of the county drought class.</p>\n<p><strong>Fields.</strong> Fields are connected parts of persistent pasture inside one 2025 tax parcel, of at least 2 ha.</p>\n<ul>\n<li><strong>Tier A</strong> (41,976 fields): on parcels coded as grazing land.</li>\n<li><strong>Tier B</strong> (10,073): on other parcels, kept only when their pixels were CDL pasture in at least 9.5 of the ten years on average.</li>\n<li><strong>Tier C</strong> (10,798, new in v1.3): open pasture in the official land-use maps that the CDL maps as woody or wetland, open (grassland or cropland) on at least 67 % of the cell in ESA WorldCover 2021.</li>\n</ul>\n<p>Optical gaps of up to 30 days are filled by linear interpolation and flagged (n_optical_obs = 0, gap_filled = true). Do not use gap-filled values as inputs of a forecast or any analysis that must be causal.</p>\n<p><strong>Files</strong></p>\n<ul>\n<li><code>fields.parquet</code>: GeoParquet, one row per field (EPSG:5070).</li>\n<li><code>composites_2016.parquet</code> … <code>composites_2026.parquet</code>: the 5-day composites, one file per year, one row per field and period, one column per variable. They can be downloaded year by year.</li>\n<li><code>cube.zarr.zip</code>: the same composites as a Zarr store (field × time). It opens directly with zarr's ZipStore.</li>\n<li><code>optical_observations.zip</code>, <code>radar_observations.zip</code>: per-acquisition tables, one Parquet file per year.</li>\n<li><code>labels.zip</code>: drought, pasture condition and hurricane tables.</li>\n<li><code>validation.zip</code>: validation tables and summary.</li>\n<li><code>benchmark.zip</code>: benchmark samples, splits and results.</li>\n<li><code>lineage.parquet</code>: field identifiers across versions.</li>\n<li><code>stac.zip</code>: SpatioTemporal Asset Catalog.</li>\n<li><code>DATASHEET.md</code>: datasheet with a dictionary of every variable.</li>\n<li><code>SHA256SUMS</code>: checksums of every unpacked file.</li>\n<li><code>DEPOSIT_SHA256SUMS</code>: checksums of the uploaded files.</li>\n</ul>\n<p>To recover the release layout, unzip the zips in one folder and put the composites files in a folder <code>composites/</code>.</p>\n<p><strong>Software.</strong></p>\n<ul>\n<li><strong>R:</strong> the package fpcubeR (https://github.com/HugoMachadoRodrigues/fpcubeR) downloads these files, checks them and reads fields, composites, observations and labels.</li>\n<li><strong>Python:</strong> the module fpcube.read does the same.</li>\n<li><strong>Rebuild:</strong> the processing code fpcube (https://doi.org/10.5281/zenodo.24542304) rebuilds the data set from the public archives.</li>\n</ul>",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Rodrigues, Hugo",
+      "affiliation": "University of Florida, Institute of Food and Agricultural Sciences, Range Cattle Research and Education Center, Ona, Florida, USA",
+      "orcid": "0000-0002-8070-8126"
+    }
+  ],
+  "keywords": [
+    "pasture",
+    "grazing lands",
+    "grassland",
+    "Florida",
+    "data cube",
+    "time series",
+    "remote sensing",
+    "Harmonized Landsat Sentinel-2",
+    "Landsat",
+    "Sentinel-2",
+    "Sentinel-1",
+    "SAR backscatter",
+    "PRISM",
+    "Cropland Data Layer",
+    "FLUCCS",
+    "drought",
+    "US Drought Monitor",
+    "hurricanes",
+    "freeze",
+    "machine learning benchmark",
+    "GeoParquet",
+    "Zarr",
+    "STAC"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24542304",
+      "relation": "isCompiledBy",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/HugoMachadoRodrigues/fpcube",
+      "relation": "isCompiledBy",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/HugoMachadoRodrigues/fpcubeR",
+      "relation": "isDocumentedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5067/HLS/HLSL30.002",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5067/HLS/HLSS30.002",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.7254221",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://prism.oregonstate.edu",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://www.nass.usda.gov/Research_and_Science/Cropland/SARS1a.php",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://droughtmonitor.unl.edu",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://www.nhc.noaa.gov/data/#hurdat",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://www.fgdl.org",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.1016/j.rse.2018.09.002",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1145/3458723",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24700577",
+      "relation": "isCompiledBy",
+      "resource_type": "software",
+      "scheme": "doi"
+    }
+  ],
+  "locations": [
+    {
+      "place": "Florida, United States",
+      "description": "62,847 pasture fields across Florida (bounding box 87.6 W to 80.0 W, 24.5 N to 31.0 N)",
+      "lon": -81.7,
+      "lat": 27.8
+    }
+  ],
+  "dates": [
+    {
+      "type": "collected",
+      "description": "5-day composites, 791 periods; observations and labels 2016 to October 2026",
+      "start": "2016-01-01",
+      "end": "2026-10-29"
+    }
+  ],
+  "version": "1.3.1",
+  "references": [
+    "Boryan, C., Yang, Z., Mueller, R., and Craig, M. (2011). Monitoring US agriculture: the US Department of Agriculture, National Agricultural Statistics Service, Cropland Data Layer Program. Geocarto International 26: 341-358. https://doi.org/10.1080/10106049.2011.562309",
+    "Claverie, M., Ju, J., Masek, J. G., et al. (2018). The Harmonized Landsat and Sentinel-2 surface reflectance data set. Remote Sensing of Environment 219: 145-161. https://doi.org/10.1016/j.rse.2018.09.002",
+    "Masek, J., Ju, J., Roger, J.-C., et al. (2021). HLS Operational Land Imager Surface Reflectance and TOA Brightness Daily Global 30m v2.0. NASA EOSDIS LP DAAC. https://doi.org/10.5067/HLS/HLSL30.002",
+    "Masek, J., Ju, J., Roger, J.-C., et al. (2021). HLS Sentinel-2 Multi-spectral Instrument Surface Reflectance Daily Global 30m v2.0. NASA EOSDIS LP DAAC. https://doi.org/10.5067/HLS/HLSS30.002",
+    "Torres, R., Snoeij, P., Geudtner, D., et al. (2012). GMES Sentinel-1 mission. Remote Sensing of Environment 120: 9-24. https://doi.org/10.1016/j.rse.2011.05.028",
+    "Small, D. (2011). Flattening Gamma: Radiometric Terrain Correction for SAR Imagery. IEEE Transactions on Geoscience and Remote Sensing 49: 3081-3093. https://doi.org/10.1109/tgrs.2011.2120616",
+    "Daly, C., Halbleib, M., Smith, J. I., et al. (2008). Physiographically sensitive mapping of climatological temperature and precipitation across the conterminous United States. International Journal of Climatology 28: 2031-2064. https://doi.org/10.1002/joc.1688",
+    "Zhu, Z., Wang, S., and Woodcock, C. E. (2015). Improvement and expansion of the Fmask algorithm: cloud, cloud shadow, and snow detection for Landsats 4-7, 8, and Sentinel 2 images. Remote Sensing of Environment 159: 269-277. https://doi.org/10.1016/j.rse.2014.12.014",
+    "Zanaga, D., Van De Kerchove, R., Daems, D., et al. (2022). ESA WorldCover 10 m 2021 v200. Zenodo. https://doi.org/10.5281/zenodo.7254221",
+    "Soil Survey Staff (2024). Gridded National Soil Survey Geographic (gNATSGO) Database for the Conterminous United States. USDA Natural Resources Conservation Service.",
+    "U.S. Geological Survey (2024). 3D Elevation Program 1 arc-second Digital Elevation Model.",
+    "NOAA Office for Coastal Management (2024). Coastal Change Analysis Program (C-CAP) Regional Land Cover.",
+    "Florida Department of Revenue (2025). Statewide parcel data (GIS), 2025 submission.",
+    "Florida Department of Transportation (1999). Florida Land Use, Cover and Forms Classification System: Handbook. 3rd ed.",
+    "Florida Geographic Data Library. Statewide land use and land cover (FLUCCS level 3) of the five water management districts. University of Florida GeoPlan Center.",
+    "Svoboda, M., LeComte, D., Hayes, M., et al. (2002). The Drought Monitor. Bulletin of the American Meteorological Society 83: 1181-1190. https://doi.org/10.1175/1520-0477-83.8.1181",
+    "Landsea, C. W., and Franklin, J. L. (2013). Atlantic Hurricane Database Uncertainty and Presentation of a New Database Format. Monthly Weather Review 141: 3576-3592. https://doi.org/10.1175/mwr-d-12-00254.1",
+    "Gebru, T., Morgenstern, J., Vecchione, B., et al. (2021). Datasheets for datasets. Communications of the ACM 64: 86-92. https://doi.org/10.1145/3458723"
+  ],
+  "language": "eng",
+  "resource_type": {
+    "title": "Dataset",
+    "type": "dataset"
+  },
+  "license": {
+    "id": "cc-by-4.0"
+  },
+  "notes": "Contains modified Copernicus Sentinel data (2016-2026). Source data and their attributions are listed in DATASHEET.md; the following credits also apply. Sentinel-1 RTC: radiometric terrain correction by Catalyst, distributed by the Microsoft Planetary Computer (CC BY 4.0). Official land use (tier C and the validation table): Statewide Land Use FLUCCS, from the land-use maps of the five Florida water management districts and the Florida Department of Environmental Protection, compiled by the University of Florida GeoPlan Center. U.S. Drought Monitor: data courtesy of NDMC, via https://droughtmonitor.unl.edu; jointly produced by the National Drought Mitigation Center at the University of Nebraska-Lincoln, USDA, NOAA and NASA. Field boundaries derive from the statewide parcel data of Florida's county property appraisers, compiled by the Florida Department of Revenue Property Tax Oversight program; only the land-use code and the agricultural-exemption flag are kept, owner names and addresses were never downloaded and parcel identifiers are not distributed. The sources are public data whose providers ask for attribution where stated; the Florida land-use and parcel services state no formal licence. PRISM values within about six months of the retrieval date are provisional; 2026 landfalls are derived from working best tracks. Changes since version 1.3: the Task 2 benchmark results (benchmark.zip) and the Hurricane Ian composite changes (validation.zip) use corrected event windows (the 5-day period that contains the event is in neither window), and the datasheet has all source credits; every other file is identical to version 1.3.",
+  "method": "<p>Fields are delineated in four steps:</p>\n<ol>\n<li>Persistent pasture is taken from the USDA Cropland Data Layer: classes 176 or 37 in at least 6 of the ten years 2016-2025.</li>\n<li>Pixels that were forest, shrubland or woody wetland in at least 2 of 2012-2016 are removed.</li>\n<li>The rest is split by the 2025 Florida Department of Revenue parcels into 4-connected parts of at least 2 ha.</li>\n<li>Tier C adds open pasture from the official FLUCCS land use (2019-2023 imagery) that the CDL maps as woody or wetland, open in ESA WorldCover 2021.</li>\n</ol>\n<p><strong>HLS v2.0</strong> (Landsat 8-9 L30 and Sentinel-2A-C S30; NASA LP DAAC and Microsoft Planetary Computer):</p>\n<ul>\n<li>Pixels are screened with Fmask (cloud, adjacent cloud and shadow, cloud shadow, snow and high aerosol are rejected) and read after a 15 m inward buffer.</li>\n<li>Indices are computed per pixel and averaged over the clear field pixels.</li>\n<li>The geometric shift of each granule is estimated by phase correlation against a clear 2021-2023 reference granule.</li>\n<li>An observation enters a composite when it has at least max(3, 0.3 n) clear pixels, a shift of at most one pixel, reflectance within [-0.01, 1] and blue reflectance of at most 0.25.</li>\n<li>Composites are the median of the observations of a 5-day period anchored on 1 January 2016.</li>\n</ul>\n<p><strong>Sentinel-1 RTC</strong> (gamma0, Planetary Computer) is read at 20 m after a 20 m inward buffer and averaged in linear power per period.</p>\n<p><strong>PRISM daily data</strong> are taken at the 4 km cell of each field.</p>\n<p><strong>Static attributes:</strong></p>\n<ul>\n<li><strong>Soil:</strong> gNATSGO.</li>\n<li><strong>Terrain:</strong> USGS 3DEP 1 arc-second. Sea cells are masked, depressions are breached and filled, and streams start at 1 km2. TWI and HAND are derived from this DEM.</li>\n<li><strong>Wetlands:</strong> NOAA C-CAP 2016.</li>\n</ul>\n<p>The processing code is fpcube 1.3.0 (https://doi.org/10.5281/zenodo.24542304). Release v1.3 was produced by commit db2b57d, with code hash 1a5eb14ada85067b.</p>"
+}
