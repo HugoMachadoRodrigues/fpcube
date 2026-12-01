@@ -201,9 +201,8 @@ x <- fpc_composites(fields = f$field_id[1:10], vars = c("ndvi", "vv_db", "ppt_su
   Sentinel data (2021) processed by ESA WorldCover consortium, CC BY 4.0.
 
 ## Distribution and licence
-CC BY 4.0. Every source is in the public domain or may be redistributed with attribution (Copernicus Sentinel
-data, ESA WorldCover and Sentinel-1 RTC under their open terms or CC BY 4.0, PRISM and the U.S. Drought Monitor
-under their terms of use, Florida public records); the attributions above apply to any reuse. DOI in the README. STAC catalog: `stac/catalog.json`. Checksums of every file, including the Zarr
+CC BY 4.0. The sources are public data whose providers ask for attribution where stated; the Florida land-use and
+parcel services state no formal licence. The attributions above apply to any reuse. DOI in the README. STAC catalog: `stac/catalog.json`. Checksums of every file, including the Zarr
 store, in `SHA256SUMS`. On Zenodo each directory is one zip: unzip them in one folder to recover this layout
 (`unzip cube.zarr.zip -d cube.zarr`, or open `cube.zarr.zip` directly with zarr's `ZipStore`). The yearly
 composite files are uploaded as they are (`composites_YYYY.parquet`), so single years can be downloaded alone; put

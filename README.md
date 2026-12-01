@@ -234,8 +234,9 @@ DOI of the release you used (see `CITATION.cff`).
 ## Licence
 
 Code: MIT. Data: CC BY 4.0. The data set contains modified Copernicus Sentinel data (2016–2026); the attributions of
-all sources are listed in `DATASHEET.md`. Every source is in the public domain or may be redistributed with
-attribution. The datasheet deposited with v1.3 omits three credits, which also apply:
+all sources are listed in `DATASHEET.md`. The sources are public data whose providers ask for
+attribution where stated; the Florida land-use and parcel services state no formal licence. Three credits that the
+datasheet deposited with v1.3 omits, and that the v1.3.1 datasheet includes:
 
 - Sentinel-1 RTC: radiometric terrain correction by Catalyst, distributed by the Microsoft Planetary Computer
   (CC BY 4.0).
