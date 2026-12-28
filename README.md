@@ -217,8 +217,30 @@ class changes.](assets/readme/benchmark_results.png)
 
 ## Figures
 
-`scripts/figures.py` draws the data figures of the paper and `scripts/diagrams.py` the diagrams, both from a release
-folder. `python scripts/diagrams.py readme` writes the copies used in this README to `assets/readme/`.
+`scripts/paper/draw.py` draws the 20 figures of the paper by number, from a rebuilt release folder:
+
+```bash
+export FPCUBE_FIELDS=v1.3
+python scripts/paper/prepare.py          # aggregates, compared with validation/summary.json
+python scripts/paper/chips.py            # satellite images of Fig. 1 (Earthdata login)
+python scripts/paper/draw.py             # all figures, or by number: draw.py 1 13 20
+```
+
+| Figures | Content | Drawn by |
+|---|---|---|
+| 1, 5, 10–14 | satellite images, setting, land use, coverage, seasons, the decade, physical consistency | `scripts/paper/data_figures.py` |
+| 2 | overview of the study | `scripts/paper/workflow_figure.py` |
+| 3, 8, 9 | delineation, release tables, benchmark design | `scripts/diagrams.py` |
+| 4, 6, 7 | fields, cube, two example fields | `scripts/figures.py` |
+| 15–20 | Hurricane Ian, the 2018 freeze, Tasks 1 to 3, synthesis | `scripts/paper/result_figures.py` |
+
+The files go to `$FPCUBE_FIG_OUT` (default `manuscript/figures/`). Besides the release, the figures read the county
+boundaries and hurricane labels in `data/raw/`; Fig. 1 reads the scene list of `fpcube optical`; Fig. 3 reads the CDL,
+the parcels and the delineation statistics; and Figs. 11, 15 and 17 to 20 read the tables written by the scripts in
+`scripts/revision/`.
+
+`scripts/figures.py` and `scripts/diagrams.py` also draw the figures of this README, and
+`python scripts/diagrams.py readme` copies them to `assets/readme/`.
 
 ## Reproducibility
 

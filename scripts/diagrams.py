@@ -1,6 +1,6 @@
-"""Diagrams for the manuscript and the READMEs: the field delineation (Fig. 1), the processing workflow (Fig. 3), the
-release data model (Fig. 6) and the benchmark design (Fig. 9). They share the style of scripts/figures.py (180 mm
-wide, Helvetica, same palette).
+"""Diagrams for the manuscript and the READMEs: the field delineation, the processing workflow, the
+release data model and the benchmark design. They share the style of scripts/figures.py (180 mm wide, Helvetica, same
+palette). scripts/paper/draw.py draws the figures of the paper by number and calls three of them.
 
 python scripts/diagrams.py [workflow delineation benchmark_design data_model] [--release v1.3]
 python scripts/diagrams.py readme      # 1600 px copies of the README figures in assets/readme
@@ -510,7 +510,7 @@ def benchmark_design(rel):
         return int(np.searchsorted(times, pd.Timestamp(day0), side="right")) - 1
 
     # ---- Task 1 -------------------------------------------------------------------------------------------------
-    _head(bg, 3.5, H - 1.0, "a", "Task 1 · greenness forecast",
+    _head(bg, 3.5, H - 1.0, "a", "Task 1 · how green will the field be?",
           "field FPC067081 (Hardee County), issue date 27 Feb 2025")
     i1 = fid["FPC067081"]
     t0 = period("2025-02-27")
@@ -524,7 +524,7 @@ def benchmark_design(rel):
     lo_, hi_ = np.nanmin(v) - 0.02, np.nanmax(v) + 0.02
     Yv = lambda val: ylo + (val - lo_) / (hi_ - lo_) * (yhi - ylo)
     bg.add_patch(Rectangle((X(-60), 106.6), X(0) - X(-60), 28.6, fc=SHADE, ec="none", zorder=0))
-    bg.text(X(-60), 136.3, "inputs: 12 periods (60 days), observed values only", fontsize=5.4, color=INK2,
+    bg.text(X(-60), 136.3, "inputs: 12 periods (60 days), observed values only", fontsize=6.0, color=INK2,
             va="bottom", ha="left")
     for j, (val, n) in enumerate(zip(nd, no)):
         dc = (j - 12) * 5 + 2.5
@@ -542,34 +542,34 @@ def benchmark_design(rel):
         dc = 5 * (h - 1) + 2.5
         bg.plot([X(dc)] * 2, [106.0, Yv(nd[j]) - 0.9], color=ORANGE, lw=0.5, ls=(0, (1.5, 1)), zorder=2)
         bg.plot(X(dc), Yv(nd[j]), "D", ms=3.1, color=ORANGE, mec="white", mew=0.5, zorder=5)
-        bg.text(X(dc), 105.4, f"+{5 * h} d", fontsize=5.3, color=ORANGE, ha="center", va="top", fontweight="bold")
-    bg.text(X(3), 136.3, "targets: observed NDVI 15–60 days ahead", fontsize=5.4, color=ORANGE, va="bottom",
+        bg.text(X(dc), 105.4, f"+{5 * h} d", fontsize=5.9, color=ORANGE, ha="center", va="top", fontweight="bold")
+    bg.text(X(3), 136.3, "targets: observed NDVI 15–60 days ahead", fontsize=6.0, color=ORANGE, va="bottom",
             ha="left")
     bg.plot([X(0)] * 2, [104.5, 135.8], color=INK, lw=0.8, zorder=5)
-    bg.text(X(0) - 0.6, 104.6, "issue date", fontsize=5.2, color=INK, va="bottom", ha="right")
-    bg.text(XL - 1.0, (ylo + yhi) / 2, "NDVI", fontsize=5.5, color=C_OPT, ha="right", va="center", fontweight="bold")
+    bg.text(X(0) - 0.6, 104.6, "issue date", fontsize=5.8, color=INK, va="bottom", ha="right")
+    bg.text(XL - 1.0, (ylo + yhi) / 2, "NDVI", fontsize=6.1, color=C_OPT, ha="right", va="center", fontweight="bold")
     strips = [("optical", no[:12] > 0, C_OPT), ("radar", nr > 0, C_RAD), ("weather", np.ones(12, bool), C_WX)]
     for r_, (name, ok, col) in enumerate(strips):
         yy = 113.6 - r_ * 2.7
-        bg.text(XL - 1.0, yy + 0.9, name, fontsize=5.0, color=col, ha="right", va="center")
+        bg.text(XL - 1.0, yy + 0.9, name, fontsize=5.6, color=col, ha="right", va="center")
         for j in range(12):
             bg.add_patch(Rectangle((X((j - 12) * 5) + 0.18, yy), X(5) - X(0) - 0.36, 1.8, fc=col if ok[j] else "white",
                                    ec=col, lw=0.35, zorder=3))
-    bg.text(X(-60), 106.0, "+ soil and terrain attributes", fontsize=5.2, color=INK2, va="top", ha="left")
+    bg.text(X(-60), 106.0, "+ soil and terrain attributes", fontsize=5.8, color=INK2, va="top", ha="left")
     # direct labels on the first marker of each kind
     obs_j = [j for j in range(12) if no[j] > 0 and np.isfinite(nd[j])]
     gap_j = [j for j in range(12) if no[j] == 0 and np.isfinite(nd[j])]
     lat_j = [j for j in range(12, 24) if no[j] > 0 and np.isfinite(nd[j]) and j - 11 not in (3, 6, 9, 12)]
-    kw = dict(fontsize=5.0, ha="center", linespacing=1.05)
+    kw = dict(fontsize=5.6, ha="center", linespacing=1.05)
     if gap_j:
         j = gap_j[len(gap_j) // 2]
         bg.text(X((j - 12) * 5 + 2.5), Yv(nd[j]) - 1.6, "gap-filled:\nremoved", color=MUTED, va="top", **kw)
     if obs_j:
         j = obs_j[0]
-        bg.text(X((j - 12) * 5 + 2.5), Yv(nd[j]) + 1.5, "observed", color=C_OPT, va="bottom", **kw)
+        bg.text(X((j - 12) * 5 + 2.5) + 2.6, Yv(nd[j]) - 2.6, "observed", color=C_OPT, va="top", **kw)
     if lat_j:
-        j = lat_j[0]
-        bg.text(X((j - 12) * 5 + 2.5), Yv(nd[j]) + 1.5, "later\nobservations", color=MUTED, va="bottom", **kw)
+        j = lat_j[-1]
+        bg.text(X((j - 12) * 5 + 2.5) + 2, Yv(nd[j]), "not used", color=MUTED, va="center", fontsize=6.2, ha="left")
     _card(bg, xc, H - 9.0, wc, [
         ("inputs", "NDVI, NDMI, EVI, VV, VH, rain,\ntemperature, VPD; observation counts;\nsoil and terrain"),
         ("target", "observed NDVI composite\n15, 30, 45 and 60 days ahead"),
@@ -578,8 +578,8 @@ def benchmark_design(rel):
         ("metric", "RMSE; MSE skill against climatology")], C_OPT)
 
     # ---- Task 2 -------------------------------------------------------------------------------------------------
-    _head(bg, 3.5, 100.0, "b", "Task 2 · event exposure",
-          "Hurricane Ian, landfall 28 Sep 2022: two fields, six periods either side")
+    _head(bg, 3.5, 101.8, "b", "Task 2 · which fields did an event reach?",
+          "Hurricane Ian, landfall 28 Sep 2022: two fields, 30 days either side")
     te = period("2022-09-28")
     off = (pd.Timestamp("2022-09-28") - times[te]).days
     d0, d1 = -36.0, 36.0
@@ -590,9 +590,9 @@ def benchmark_design(rel):
     for sgn in (-1, 1):
         w0 = -30 - off if sgn < 0 else 5 - off             # six periods before and after the event period
         bg.add_patch(Rectangle((X2(w0), 64.0), X2(30) - X2(0), 27.5, fc=SHADE, ec="none", zorder=0))
-    bg.text(X2(-15 - off), 92.0, "six periods before", fontsize=5.4, color=INK2, ha="center", va="bottom")
-    bg.text(X2(20 - off), 92.0, "six periods after", fontsize=5.4, color=INK2, ha="center", va="bottom")
-    bg.text(X2(2.5 - off), 92.0, "event period", fontsize=5.0, color=MUTED, ha="center", va="bottom")
+    bg.text(X2(-15 - off), 92.0, "six periods before", fontsize=6.0, color=INK2, ha="center", va="bottom")
+    bg.text(X2(20 - off), 92.0, "six periods after", fontsize=6.0, color=INK2, ha="center", va="bottom")
+    bg.text(X2(2.5 - off), 92.0, "event period", fontsize=5.6, color=MUTED, ha="center", va="bottom")
     allv = []
     data = []
     for fid_, name, col, yb in rows:
@@ -610,13 +610,13 @@ def benchmark_design(rel):
             dc = (j - 6) * 5 + 2.5 - off
             if nn > 0 and np.isfinite(val):
                 bg.plot(X2(dc), Yr(val), "o", ms=2.8, color=col, mec="white", mew=0.4, zorder=4)
-        bg.text(X2(-29.5 - off), yb + hr + 1.6, name, fontsize=5.4, color=col, ha="left", va="center", fontweight="bold")
-        bg.text(X2(34.5 - off), yb + hr + 1.6, f"{rain:.0f} mm of rain in the landfall period", fontsize=5.1,
+        bg.text(X2(-29.5 - off), yb + hr + 1.6, name, fontsize=6.0, color=col, ha="left", va="center", fontweight="bold")
+        bg.text(X2(34.5 - off), yb + hr + 1.6, f"{rain:.0f} mm of rain in the landfall period", fontsize=5.7,
                 color=INK2, ha="right", va="center")
         bg.plot([X2(-30 - off), X2(35 - off)], [yb - 0.6, yb - 0.6], color="#d4d2c9", lw=0.4, zorder=1)
-        bg.text(XL - 1.0, yb + hr / 2, "NDVI", fontsize=5.2, color=col, ha="right", va="center")
+        bg.text(XL - 1.0, yb + hr / 2, "NDVI", fontsize=5.8, color=col, ha="right", va="center")
     bg.plot([X2(0)] * 2, [62.5, 92.0], color=INK, lw=0.8, zorder=5)
-    bg.text(X2(0) + 0.6, 62.6, "event date", fontsize=5.2, color=INK, va="bottom", ha="left")
+    bg.text(X2(0) + 0.6, 62.6, "event date", fontsize=5.8, color=INK, va="bottom", ha="left")
     res2 = pd.read_csv(rel / "benchmark" / "task2_results.csv")          # events that were scored
     res2 = res2[(res2.experiment == "leave_one_event_out") & ~res2.event_id.str.startswith("pooled_")]
     kinds = res2.drop_duplicates("event_id").kind.value_counts()
@@ -638,12 +638,12 @@ def benchmark_design(rel):
     y_now = int(cs.loc[key(md), "y"])
     fut = md + pd.Timedelta(weeks=4)
     y_fut = int(cs.loc[key(fut), "y"])
-    _head(bg, 3.5, 59.0, "c", "Task 3 · county drought class four weeks ahead",
+    _head(bg, 3.5, 59.0, "c", "Task 3 · will the county’s drought get worse in four weeks?",
           f"Hardee County, US Drought Monitor map of 25 Mar 2025: {cls_names[y_now]}, unchanged for four weeks")
     d0, d1 = -66.0, 33.0
     X3 = lambda d: XL + (d - d0) / (d1 - d0) * (XR - XL)
     yb3 = 46.0
-    bg.text(XL - 1.0, yb3 + 1.7, "county\nclass", fontsize=5.0, color=INK2, ha="right", va="center",
+    bg.text(XL - 1.0, yb3 + 1.7, "county\nclass", fontsize=5.6, color=INK2, ha="right", va="center",
             linespacing=1.05)
     for k in range(-8, 1):
         wk = md + pd.Timedelta(weeks=k)
@@ -653,15 +653,15 @@ def benchmark_design(rel):
         bg.add_patch(Rectangle((X3(dd - 6.6), yb3), X3(7) - X3(0) - 0.4, 3.4, fc=USDM_C[int(cs.loc[key(wk), "y"])],
                                ec="none", zorder=3))
         if k in (-8, -4, 0):
-            bg.text(X3(dd - 3.3), yb3 + 3.9, f"{k:+d} wk" if k else "now", fontsize=4.9, color=INK2, ha="center",
+            bg.text(X3(dd - 3.3), yb3 + 3.9, f"{k:+d} wk" if k else "now", fontsize=5.5, color=INK2, ha="center",
                     va="bottom")
     bg.add_patch(Rectangle((X3(28 - 6.6), yb3), X3(7) - X3(0) - 0.4, 3.4, fc=USDM_C[y_fut], ec=INK, lw=0.6,
                            zorder=3))
-    bg.text(X3(28 - 3.3), yb3 + 3.9, f"{cls_names[y_fut]}: worse", fontsize=5.4, color="#b00000", ha="center",
+    bg.text(X3(28 - 3.3), yb3 + 3.9, f"{cls_names[y_fut]}: worse", fontsize=6.0, color="#b00000", ha="center",
             va="bottom", fontweight="bold")
     bg.annotate("", (X3(20.5), yb3 + 1.7), xytext=(X3(1.5), yb3 + 1.7),
                 arrowprops=dict(arrowstyle="-|>", color=INK2, lw=0.6, mutation_scale=6, ls=(0, (2, 1.2))))
-    bg.text(X3(11), yb3 + 2.3, "4 weeks", fontsize=5.1, color=INK2, ha="center", va="bottom")
+    bg.text(X3(11), yb3 + 2.3, "4 weeks", fontsize=5.7, color=INK2, ha="center", va="bottom")
     tm = period(md)
     hf = f[f.county == "Hardee"].sort_values("field_id")
     idx = np.array([fid[x] for x in hf.field_id])
@@ -685,19 +685,19 @@ def benchmark_design(rel):
     hh, ytop_bag = 1.3, yb3 - 2.6
     for r_, k in enumerate(show):
         for j in range(6):
-            dd = (times[win[j]] - md).days
+            dd = (j - 6) * 5 + 0.0
             val = an[k, j]
             fin = np.isfinite(val)
             bg.add_patch(Rectangle((X3(dd), ytop_bag - (r_ + 1) * hh), X3(5) - X3(0) - 0.25, hh - 0.25,
                                    fc=cm(norm(val)) if fin else "white", ec="none" if fin else "#dcdad2", lw=0.25,
                                    zorder=3))
     ybag = ytop_bag - len(show) * hh
-    bg.text(X3(-26), (ytop_bag + ybag) / 2, f"every field of the\ncounty ({num(len(hf))}),\n"
-            f"{len(show)} shown", fontsize=5.2, color=INK2, ha="right", va="center", linespacing=1.15)
+    bg.text(X3(-31.5), (ytop_bag + ybag) / 2, f"every field of the\ncounty ({num(len(hf))}),\n"
+            f"{len(show)} shown", fontsize=5.8, color=INK2, ha="right", va="center", linespacing=1.15)
     cax = fig.add_axes([X3(-25) / 180, (ybag - 2.6) / H, (X3(0) - X3(-25)) / 180, 1.0 / H])
     cb = fig.colorbar(plt.cm.ScalarMappable(norm, cm), cax=cax, orientation="horizontal", ticks=[-0.15, 0, 0.15])
     cb.outline.set_visible(False); cax.tick_params(length=0, labelsize=4.8, pad=0.8)
-    bg.text(X3(-25) - 3.2, ybag - 2.1, "NDVI anomaly,\n6 periods", fontsize=5.0, color=INK2, ha="right",
+    bg.text(X3(-25) - 3.2, ybag - 2.1, "NDVI anomaly,\n6 periods", fontsize=5.6, color=INK2, ha="right",
             va="center", linespacing=1.05)
     bg.plot([X3(0) + 0.3] * 2, [ybag - 0.5, yb3 + 3.6], color=INK, lw=0.8, zorder=5)
     yP = (ytop_bag + ybag) / 2
@@ -720,12 +720,12 @@ def benchmark_design(rel):
     for k, yr in enumerate(range(2016, 2027)):
         col = REF_L if yr <= 2022 else (BLUE_L if yr <= 2024 else BLUE_D)
         bg.add_patch(Rectangle((xs0 + k * cw, yy + 3.0), cw - 0.3, 2.6, fc=col, ec="none", zorder=2))
-    for a_, b_, t_, lab_ in [(2016, 2022, "train", "2016–2022"), (2023, 2024, "validation", "2023–24"),
-                             (2025, 2026, "test", "2025–26")]:
+    for a_, b_, t_, lab_ in [(2016, 2022, "train", "2016–2022"), (2023, 2024, "validation", "2023, 24"),
+                             (2025, 2026, "test", "2025, 26")]:
         xa, xb = xs0 + (a_ - 2016) * cw, xs0 + (b_ - 2016 + 1) * cw - 0.3
-        bg.text((xa + xb) / 2, yy + 6.3, t_, fontsize=5.3, color=INK, ha="center", va="bottom")
-        bg.text((xa + xb) / 2, yy + 2.4, lab_, fontsize=4.9, color=INK2, ha="center", va="top")
-    bg.text(xs0, yy - 1.6, "Tasks 1 and 3: issue date and target fall in the same split", fontsize=5.1,
+        bg.text((xa + xb) / 2, yy + 6.3, t_, fontsize=5.9, color=INK, ha="center", va="bottom")
+        bg.text((xa + xb) / 2, yy + 2.4, lab_, fontsize=5.0, color=INK2, ha="center", va="top")
+    bg.text(xs0, yy - 1.6, "Tasks 1 and 3: issue date and target fall in the same split", fontsize=5.7,
             color=INK2, ha="left", va="top")
     co = counties()
     grp = tasks.county_groups(f)
@@ -734,19 +734,19 @@ def benchmark_design(rel):
     co.plot(ax=axm, fc=["#0d366b" if w_ else "#e4e2da" for w_ in co.withheld], ec="white", lw=0.15)
     axm.set_aspect("equal"); axm.axis("off")
     bg.text(69.5, 11.0, f"withheld counties ({int(co.withheld.sum())} of 67,\nabout one fifth of the fields),\n"
-            "a second test set for Tasks 1 and 3", fontsize=5.1, color=INK2, ha="left", va="top", linespacing=1.15)
+            "a second test set for Tasks 1 and 3", fontsize=5.7, color=INK2, ha="left", va="top", linespacing=1.15)
     xe = 112.0
     for r_, (k, name) in enumerate([("hurricane", "hurricane"), ("extreme_rain", "extreme rain"),
                                     ("freeze", "freeze"), ("drought", "drought onset")]):
         n = int(kinds.get(k, 0))
         ye = 12.0 - r_ * 2.6
-        bg.text(xe + 12.0, ye, name, fontsize=5.0, color=INK2, ha="right", va="center")
+        bg.text(xe + 12.0, ye, name, fontsize=5.6, color=INK2, ha="right", va="center")
         for j in range(n):
             fc = ORANGE if (k == "hurricane" and j == 4) else ("#0d366b" if k == "freeze" else "#c9c7bf")
             bg.plot(xe + 13.4 + j * 0.92, ye, "o", ms=1.35, color=fc, mew=0, zorder=3)
-    bg.text(xe + 12.0, 15.4, "Task 2:", fontsize=5.3, color=INK, ha="right", va="bottom", fontweight="bold")
-    bg.text(xe + 13.0, 15.4, "test on one event", fontsize=5.3, color=ORANGE, ha="left", va="bottom")
-    bg.text(xe + 34.0, 15.4, "or on a whole event type", fontsize=5.3, color="#0d366b", ha="left", va="bottom")
+    bg.text(xe + 12.0, 15.4, "Task 2:", fontsize=5.9, color=INK, ha="right", va="bottom", fontweight="bold")
+    bg.text(xe + 13.0, 15.4, "test on one event", fontsize=5.9, color=ORANGE, ha="left", va="bottom")
+    bg.text(xe + 34.0, 15.4, "or on a whole event type", fontsize=5.9, color="#0d366b", ha="left", va="bottom")
     save(fig, "benchmark_design")
 
 
@@ -934,5 +934,6 @@ if __name__ == "__main__":
     ap.add_argument("--release", default="v1.3")
     a = ap.parse_args()
     rel = config.DATA / "release" / a.release
+    plt.rcParams["text.hinting"] = "none"        # hinting fails on some small Helvetica glyphs
     for name in a.figs:
         FIGS[name](rel)

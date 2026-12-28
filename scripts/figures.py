@@ -1,6 +1,6 @@
 """Figures for the manuscript. Each figure is skipped (with a message) if its inputs do not exist yet. The diagrams
-(Figs. 1, 3, 6 and 9) are drawn by scripts/diagrams.py; the functions here map to the figures of the text as
-fig1 -> Fig. 2, fig2 -> Fig. 4, fig3 -> Fig. 5, fig4 -> Fig. 7, fig5 -> Fig. 8, fig6 -> Fig. 10.
+are drawn by scripts/diagrams.py. In the paper, fig1, fig2 and fig3 are Figs. 4, 6 and 7 (see scripts/paper/draw.py);
+fig4, fig5 and fig6 are earlier versions of its results figures, and fig6 is also in the README.
 
 python scripts/figures.py [fig1 ... fig6] [--release v1.0]
 
@@ -41,7 +41,7 @@ USDM_C = ["#efeee9", "#ffff00", "#fcd37f", "#ffaa00", "#e60000", "#730000"]   # 
 ONA = (-81.93973, 27.3975)
 SERIES_START = "2021-01-01"
 
-mpl.rcParams.update({
+STYLE = {
     "font.family": "sans-serif", "font.sans-serif": ["Helvetica", "Arial", "DejaVu Sans"], "font.size": 6.5,
     "axes.labelsize": 6.5, "xtick.labelsize": 6, "ytick.labelsize": 6, "axes.linewidth": 0.5,
     "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.4,
@@ -50,7 +50,8 @@ mpl.rcParams.update({
     "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
     "lines.linewidth": 1.2, "legend.frameon": False, "legend.fontsize": 6, "pdf.fonttype": 42, "ps.fonttype": 42,
     "savefig.dpi": 400, "savefig.bbox": "tight", "savefig.pad_inches": 0.03, "figure.facecolor": "white",
-    "hatch.linewidth": 0.6})
+    "hatch.linewidth": 0.6}
+mpl.rcParams.update(STYLE)
 STROKE = [pe.withStroke(linewidth=2.2, foreground="white")]
 
 
